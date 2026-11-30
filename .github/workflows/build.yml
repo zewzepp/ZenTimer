@@ -37,63 +37,28 @@ jobs:
             "platforms;android-34" \
             "build-tools;34.0.0"
 
-      - name: Unpack project
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          rm -rf unpacked proj
-          mkdir -p unpacked proj
-
-          unzip -q X9TimerAndroid.zip -d unpacked
-
-          INNER_ZIP="$(find unpacked -type f -name 'X9TimerAndroid.zip' -print -quit || true)"
-
-          if [[ -n "$INNER_ZIP" ]]; then
-            mkdir -p unpacked/inner-project
-            unzip -q "$INNER_ZIP" -d unpacked/inner-project
-          fi
-
-          SETTINGS_FILE="$(find unpacked -type f \
-            \( -name 'settings.gradle' -o -name 'settings.gradle.kts' \) \
-            -print -quit)"
-
-          if [[ -z "$SETTINGS_FILE" ]]; then
-            echo "ERROR: Could not find Gradle project."
-            find unpacked -maxdepth 5 -type f -print
-            exit 1
-          fi
-
-          PROJECT_ROOT="$(dirname "$SETTINGS_FILE")"
-          cp -a "$PROJECT_ROOT"/. proj/
-
-          if [[ ! -f proj/app/build.gradle && ! -f proj/app/build.gradle.kts ]]; then
-            echo "ERROR: app/build.gradle is missing."
-            exit 1
-          fi
-
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
 
       - name: Build APK
-        run: gradle -p proj assembleDebug --no-daemon
+        run: gradle assembleDebug --no-daemon
 
       - name: Rename APK
         run: |
           set -euo pipefail
 
-          APK="$(find proj/app/build/outputs/apk -type f -name '*.apk' -print -quit)"
+          APK="$(find app/build/outputs/apk -type f -name '*.apk' -print -quit)"
 
           if [[ -z "$APK" ]]; then
             echo "ERROR: APK was not generated."
             exit 1
           fi
 
-          cp "$APK" X9Timer.apk
+          cp "$APK" SaturnTimer.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: X9Timer
-          path: X9Timer.apk
+          name: SaturnTimer
+          path: SaturnTimer.apk
           if-no-files-found: error

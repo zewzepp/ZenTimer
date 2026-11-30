@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" class="boot"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" id="tc" content="#05070D">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Saturn Timer">
+<title>Saturn Timer</title>
+<script>(function(){try{var n=navigator,c=n.connection;if((window.SaturnNative&&SaturnNative.lite())||(n.hardwareConcurrency||8)<=4||(n.deviceMemory||8)<=3||(c&&c.saveData))document.documentElement.classList.add("lite")}catch(e){}})()</script>
+<link rel="preload" href="fonts/archivo-black.woff" as="font" type="font/woff" crossorigin><link rel="preload" href="fonts/dm-sans.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="saturn.css"></head><body>
+<div id="bg"><video id="bgv" muted loop playsinline autoplay disablepictureinpicture></video></div><div id="bgd"></div><canvas id="sat" aria-hidden="true"></canvas>
+<div id="intro" role="presentation">
+<div class="in-c"><h1 class="in-t" aria-label="Saturn Timer"><span>Saturn Timer</span></h1></div>
+<div class="in-f"><div class="in-bar"><i></i></div><div class="in-tick" id="inTick">&nbsp;</div></div>
+<div class="in-tap" id="inTap">GETTING THINGS READY</div>
+</div>
+<div class="view on" id="vhome"><div class="hm">
+<div class="hm-top"><div class="hm-brand"><svg class="hm-mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><g transform="rotate(-45 48 48)"><path d="M6 48A42 14 0 0 1 90 48" fill="none" stroke="var(--sat2)" stroke-width="5" stroke-linecap="round"/><circle cx="48" cy="48" r="22" fill="var(--sat)"/><path d="M6 48A42 14 0 0 0 90 48" fill="none" stroke="var(--sat2)" stroke-width="5" stroke-linecap="round"/></g></svg><span class="hm-name">Saturn Timer</span></div><button class="hm-snd hm-th" id="hmTheme" type="button" aria-label="Dark mode"><svg class="i t1" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i t0" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></div>
+<div class="hm-list"><button class="big hero" data-go="timer" style="--a:var(--w)"><div class="hero-top"><i class="bi"><img src="icons/timer.png" alt="" width="192" height="192" decoding="async"></i><svg class="i chv2" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div><div><div class="bt"><b>Timer</b><small>Speed and Solve</small></div><div class="hero-st" id="heroSt"></div></div></button><div class="hm-grid"><button class="big " data-go="ctrain" style="--a:var(--o)"><i class="bi"><img src="icons/cross.png" alt="" width="192" height="192" decoding="async"></i><div class="bt"><b>Cross Trainer</b><small>Improve your cross solutions</small></div></button><button class="big " data-go="pll" style="--a:var(--b)"><i class="bi"><img src="icons/pll.png" alt="" width="192" height="192" decoding="async"></i><div class="bt"><b>PLL Recognition</b><small>Improve your PLL lookahead</small></div></button><button class="big soon" type="button" disabled aria-disabled="true"><i class="bi"><img src="icons/soon.png" alt="" width="192" height="192" decoding="async"></i><div class="bt"><b>Coming soon</b><small>A new mode is on the way</small></div></button><button class="big " data-go="algs" style="--a:var(--y)"><i class="bi"><img src="icons/algs.png" alt="" width="192" height="192" decoding="async"></i><div class="bt"><b>Algorithms</b><small>F2L, OLL, PLL, VLS, ZBLL</small></div></button></div></div>
+<p class="hm-hint">Tip: touch anywhere or hold <kbd>Space</kbd> to time</p>
+</div></div>
+<div class="view" id="vtimer"><div class="tm">
+<div class="xtw"><div class="xtop"><button class="pill ic" id="xSet" aria-label="Settings"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button class="xc" id="xSel" aria-expanded="false" aria-label="Sessions"><b><span id="xPz"></span><i class="chev"></i></b><small id="xSn"></small></button><button class="pill ic" id="xHome" aria-label="Home"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></button></div>
+<div class="xsp" id="xSP"><div id="xSL"></div><button class="si add" id="xAdd">+ New session</button><div class="ni" id="xNI"><input id="xNn" maxlength="24" placeholder="Session name" autocomplete="off"><div class="chips"><button data-p="2x2">2x2</button><button data-p="3x3" class="on">3x3</button><button data-p="4x4">4x4</button><button data-p="5x5">5x5</button></div><button class="pill" id="xMk">Create</button></div></div></div>
+<div class="tab on" id="xTab0"><div class="pad" id="pL">HOLD</div><div class="xmain"><div class="xsr"><div id="xScr" data-z="2"></div><button id="xNet" type="button" aria-label="Enlarge scrambled cube layout"><svg id="xNetS" aria-hidden="true"></svg></button></div>
+<div class="xtools"><div class="xtl"><button class="tl" id="xBulb" aria-label="Inspection on or off"><svg class="i e1" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="i e0" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.9 17.9A10.9 10.9 0 0 1 12 20c-7 0-11-8-11-8a18.5 18.5 0 0 1 5.1-5.9M9.9 4.2A9.1 9.1 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2M1 1l22 22"/></svg></button><button class="tl" id="xHintB" aria-label="Cross hint"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21.5h4M12 2.5a6.5 6.5 0 0 0-3.8 11.8c.8.6 1.3 1.5 1.3 2.5V17h5v-.2c0-1 .5-1.900 1.300-2.500A6.500 6.500 0 0 0 12 2.500z"/></svg></button></div><div id="xHint" hidden></div><button class="tl" id="xNew" aria-label="New scramble"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></button></div>
+<div id="xTime">0.000</div><div id="xPh"></div>
+<div class="xact" id="xAct"><button class="pill tiny" data-a="2">+2</button><button class="pill tiny" data-a="3">DNF</button><button class="pill tiny" data-a="u" aria-label="Undo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></svg></button><button class="pill tiny" data-a="x">✕</button></div>
+<div class="xfoot"><div id="xL"></div><div id="xAo"></div><div id="xRec"></div></div>
+<svg id="xGraph" viewBox="0 0 320 84" role="img" aria-label="Solve time graph"></svg></div><div class="pad" id="pR">HOLD</div></div>
+<div class="tab" id="xTab1"><div class="xtr"><button class="pill" id="xAll" type="button">Select all</button><button class="pill ic" id="xTrash" aria-label="Delete selected solves" disabled><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 6M10 11v6M14 11v6"/></svg></button></div><div id="xList"></div></div>
+<nav class="xnav"><button class="on">Timer</button><button>Solves</button></nav><div class="dlg" id="dT"><div class="in-dc"><b></b><p></p><div class="dr"><button class="pill" data-d="0">Cancel</button><button class="pill ok" data-d="1">OK</button></div></div></div></div>
+<div id="netZ" aria-hidden="true"><svg id="netZS"></svg></div>
+<input type="file" id="bgFile" accept="image/*,video/*" hidden>
+<div class="xs" id="xS"><div class="xp"><div class="ph"><h2>Settings</h2><button class="pill close-btn" id="xX" aria-label="Close">✕</button></div><div id="xBody"></div></div></div><div class="dlg f" id="dS"><div class="in-dc"><b></b><p></p><div class="dr"><button class="pill" data-d="0">Cancel</button><button class="pill ok" data-d="1">OK</button></div></div></div></div>
+<div class="view" id="vctrain"><div class="ct">
+<header class="ct-h"><button class="pill close-btn" id="ctHome" type="button" aria-label="Back">←</button><h1>Cross Trainer</h1><span></span></header>
+<div class="ct-sc"><div id="ctBody"></div></div>
+</div></div>
+<div class="view" id="vpll"><div class="app rc">
+<header class="rc-h"><button class="pill close-btn" id="rcHome" type="button" aria-label="Home"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></button><h1>PLL Recognition</h1><button class="pill tiny" id="rcBack" type="button" hidden>Setup</button></header>
+<div class="rc-setup" id="rcSetup">
+<div class="rc-scroll">
+<span class="lbl">Cross color · choose 1–6</span>
+<div class="rc-cols" id="rcCols"></div>
+<span class="lbl">Answer choices</span>
+<div class="chips" id="rcMode"><button type="button" data-m="all">All 21 PLLs</button><button type="button" data-m="sel">Only selected</button></div>
+<p class="rc-note" id="rcModeNote"></p>
+<div class="rc-gh"><span>Cases to practice<small id="rcCnt">21</small></span><span class="row"><button class="pill tiny" id="rcAll" type="button">All</button><button class="pill tiny" id="rcNone" type="button">None</button></span></div>
+<div id="rcPick"></div>
+</div>
+<div class="rc-go"><button class="pill rc-start" id="rcStart" type="button">Start · <b id="rcN">21</b> cases</button></div>
+</div>
+<div class="rc-quiz" id="rcQuiz" hidden>
+<div class="rc-stats"><div>Score <b id="rcScore">0/0</b></div><div>Streak <b id="rcStreak">0</b></div><div>Avg <b id="rcAvg">–</b></div></div>
+<div class="rc-stage" id="rcStage" aria-label="3D cube. Drag to rotate.">
+<div class="rc-scene" id="rcScene"><div class="rc-cube" id="rcCube"></div></div>
+<span class="rc-tip">Drag to spin</span>
+<button class="pill rc-reset" id="rcReset" type="button" aria-label="Reset view"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></button>
+</div>
+<div class="rc-fb" id="rcFb" aria-live="polite"></div>
+<div class="rc-ans" id="rcAns"></div>
+</div>
+</div></div>
+<div class="view" id="valgs"><div class="al"></div></div>
+<script src="sfx.js"></script><script src="cube.js"></script><script src="pllcore.js"></script><script src="cases.js"></script><script src="saturn.js"></script><script src="pll.js"></script><script src="algs.js"></script><script src="ctrain.js"></script><script src="min2phase.js" defer></script><script src="sky.js"></script><script src="intro.js"></script></body></html>
