@@ -1,14 +1,32 @@
 /* Saturn Timer sky: one WebGL canvas (#sat) behind every screen.
    Procedural-lit Saturn: banded atmosphere, Cassini-gapped rings, ring shadow on the planet, planet shadow on the rings, 45 degree roll.
-   Cost control: fixed 512x512 buffer scaled by the compositor, textures loaded once, 30 fps cap (12 while a solve runs),
+   Cost control: buffer at screen resolution (cap 1080, 720 on lite), textures loaded once, 30 fps cap (60 intro, 12 while a solve runs; lite freezes after the intro),
    paused when hidden / covered by a custom background / reduced motion. Poses (position, scale, opacity) are CSS transforms, so moving
-   Saturn between screens never re-renders it. Fallback: sat/still.png (same picture, no animation). window.SaturnSky = {pause, resume} */
+   Saturn between screens never re-renders it. Fallback: sat/still.png (no animation). window.SaturnSky = {pause, resume} */
 (() => {
 const cv = document.getElementById('sat'); if (!cv) return;
 const html = document.documentElement, body = document.body;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const SIZE = 512, FPS_IDLE = 30, FPS_SOLVE = 12;
-let gl = null, uRot = null, uTime = null, uZoom = null, uPx = null, loc = null, raf = 0, last = 0, ready = false, solving = false, t0 = performance.now(), lost = false;
+const FPS_INTRO = 60, FPS_IDLE = 30, FPS_SOLVE = 12, INTRO = 3.5;
+let gl = null, uRot = null, uTime = null, uZoom = null, uPx = null, loc = null, raf = 0, last = 0, ready = false, solving = false, t0 = performance.now(), lost = false, introAt = 0, U = {};
+const lite = () => html.classList.contains('lite');
+/* render at screen resolution, capped for fill-rate */
+const size = () => Math.max(256, Math.min(lite() ? 720 : 1080, Math.round(cv.clientWidth * (window.devicePixelRatio || 1))));
+function resize(n, zoom) { if (cv.width !== n) cv.width = cv.height = n; gl.viewport(0, 0, n, n); gl.uniform1f(uPx, n * zoom) }
+const ease = (a, b, t) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x) };
+/* s = seconds into the intro; Infinity = resting pose */
+function pose(s, zoom) {
+  const el = (4 + 20 * ease(.8, 2.8, s)) * Math.PI / 180, sweep = ease(.45, 2.3, s), z = zoom * (1.4 - .4 * ease(0, 2.8, s));
+  gl.uniform1f(U.SE, Math.sin(el)); gl.uniform1f(U.CE, Math.cos(el));
+  gl.uniform1f(U.uSun, ease(0, 1.1, s)); gl.uniform1f(U.uSweep, sweep); gl.uniform1f(uZoom, z);
+  return { sweep, z };
+}
+function paint(rot, time, s, zoom, comet) {
+  const q = pose(s, zoom);
+  gl.uniform1f(U.uHead, .6 + q.sweep + (isFinite(s) ? Math.max(0, s - 2.3) : time) * .22);
+  gl.uniform1f(U.uComet, comet); gl.uniform1f(uRot, rot); gl.uniform1f(uTime, time);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
 
 const VS = 'attribute vec2 a;varying vec2 vP;void main(){vP=a;gl_Position=vec4(a,0.,1.);}';
 const FS = `
@@ -20,8 +38,9 @@ precision mediump float;
 varying vec2 vP;
 uniform sampler2D uPl, uRg;
 uniform float uRot, uTime, uZoom, uPx;
+uniform float SE, CE;                              /* sin / cos of the view elevation (24 degrees at rest) */
+uniform float uSun, uSweep, uHead, uComet;         /* intro: sunrise, ring reveal, orbiting light */
 const float R0 = 0.40, RIN = 1.10, ROUT = 2.30;
-const float SE = 0.40674, CE = 0.91355;           /* sin / cos of the 24 degree view elevation */
 const float C45 = 0.70710678;                      /* the 45 degree roll */
 float sm(float t){ t = clamp(t, 0., 1.); return t * t * (3. - 2. * t); }
 float hs(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -44,7 +63,8 @@ void main(){
   vec3 Rp = vec3(qx, 0., -qy / SE);
   float rho = length(Rp.xz) / R0;
   vec4 rt = ringTex(rho);
-  float ra = rt.a;
+  float az = atan(-qy / SE, qx) / 6.2831853;
+  float ra = rt.a * sm((uSweep * 1.08 - fract(az - .6)) / .08);   /* rings sweep in behind the light */
   float b = dot(Rp, L), cl = dot(Rp, Rp) - b * b;
   float shd = sm((sqrt(max(cl, 0.)) - R0 * .97) / (R0 * .12));
   float lit = .12 + .88 * (b < 0. ? shd : 1.);
@@ -52,8 +72,8 @@ void main(){
   vec3 ringRGB = rt.rgb * vec3(1., .94, .82) * lit * (.55 + 1.5 * fwd * (1. - .7 * ra));
   /* drifting debris: polar cells, each ring radius orbits at its own speed (Kepler), so the field shears */
   if (ra > .08) {
-    float cR = floor(rho / .02), az = atan(-qy / SE, qx) / 6.2831853;
-    float fa = az * 900. + uTime * 22. / pow(cR * .02 + 1., 1.5);
+    float cR = floor(rho / .02);
+    float fa = az * 900. + uTime * 48. / pow(cR * .02 + 1., 1.5);
     float id = floor(fa), hh = hs(vec2(id, cR));
     if (hh > .88) {
       vec2 q = vec2(fract(fa) - .5, fract(rho / .02) - .5) * vec2(.8, 1.);
@@ -72,10 +92,11 @@ void main(){
   float sS = (L.y * P.y < 0.) ? -P.y / L.y : -1.;
   vec3 H = P + sS * L;
   float rhoH = length(H.xz) / R0;
-  float aH = ringTex(rhoH).a * step(0., sS);
+  float aH = ringTex(rhoH).a * step(0., sS) * min(uSweep, 1.);
   float rsh = 1. - .9 * aH;
-  vec3 body = tex * vec3(.30, .19, .10) * (.30 + .70 * mu) * (.55 + .45 * sm((ndl + .35) / .8));
+  vec3 body = tex * vec3(.44, .29, .16) * (.30 + .70 * mu) * (.55 + .45 * sm((ndl + .35) / .8));
   vec3 prgb = body + tex * vec3(1.0, .8, .55) * cres * rsh * (.30 + 1.0 * rim) + vec3(1., .86, .58) * rim * cres * rsh * 1.0;
+  prgb *= uSun;
   float aa = 2. / uPx;
   float sphA = 1. - sm((dd - (R0 - aa)) / (2. * aa));
   /* limb glow on the sun side, and a faint blue haze */
@@ -83,11 +104,17 @@ void main(){
   vec2 sd = normalize(vec2(L.x, L.y * CE - L.z * SE));
   float sun = clamp(dot(vec2(qx, qy) / max(dd, 1e-4), sd) * .5 + .5, 0., 1.);
   vec3 glow = vec3(1., .78, .45) * (exp(-out_ * 8.) * sun * sun * sun * .55 + exp(-out_ * 2.4) * sun * .10) + vec3(.35, .55, .85) * exp(-out_ * 1.5) * .045;
+  glow *= uSun * sm((1. - max(abs(vP.x), abs(vP.y))) / .4);          /* fade out before the canvas edge */
   vec4 o = vec4(glow, clamp(max(glow.r, max(glow.g, glow.b)), 0., 1.));
+  vec4 ring = vec4(ringRGB * ra * mix(.35, 1., uSun), ra);
+  /* the orbiting light: a bright head with a fading tail just outside the rings */
+  float cr = (rho - 2.40) / .045, cf = fract(uHead - az);
+  float cm = clamp(uComet * exp(-cr * cr) * (exp(-cf * 7.) + 1.5 * exp(-min(cf, 1. - cf) * 55.)), 0., 1.);
+  ring = vec4(vec3(1., .9, .68) * cm, cm) + ring * (1. - cm);
   bool front = tr < -h;
-  if (!front) o = vec4(ringRGB * ra, ra) + o * (1. - ra);
+  if (!front) o = ring + o * (1. - ring.a);
   o = vec4(prgb * sphA, sphA) + o * (1. - sphA);
-  if (front) o = vec4(ringRGB * ra, ra) + o * (1. - ra);
+  if (front) o = ring + o * (1. - ring.a);
   gl_FragColor = vec4(min(o.rgb, vec3(o.a)), o.a);
 }`;
 
@@ -102,7 +129,6 @@ function tex(img, wrapS) {
 const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 
 async function init() {
-  cv.width = cv.height = SIZE;
   gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power', preserveDrawingBuffer: false });
   if (!gl) throw new Error('no webgl');
   const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p);
@@ -115,25 +141,26 @@ async function init() {
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex(pi, gl.REPEAT)); gl.uniform1i(gl.getUniformLocation(p, 'uPl'), 0);
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex(ri, gl.CLAMP_TO_EDGE)); gl.uniform1i(gl.getUniformLocation(p, 'uRg'), 1);
   uRot = gl.getUniformLocation(p, 'uRot'); uTime = gl.getUniformLocation(p, 'uTime'); uZoom = gl.getUniformLocation(p, 'uZoom'); uPx = gl.getUniformLocation(p, 'uPx');
-  gl.uniform1f(uZoom, 1); gl.uniform1f(uPx, SIZE);
-  gl.viewport(0, 0, SIZE, SIZE); gl.disable(gl.BLEND);
+  for (const n of ['SE', 'CE', 'uSun', 'uSweep', 'uHead', 'uComet']) U[n] = gl.getUniformLocation(p, n);
+  gl.disable(gl.BLEND);
   ready = true; lost = false;
 }
 
 function draw(now) {
   if (!ready || lost) return;
-  gl.uniform1f(uRot, .12 + (now - t0) / 110000);               /* one turn in 110 s */
-  gl.uniform1f(uTime, (now - t0) / 1000);
-  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  const s = introAt ? (now - introAt) / 1000 : Infinity;
+  if (s >= INTRO) { introAt = 0; sync() }
+  const live = introAt > 0, rest = !live && (calm || lite());
+  resize(size(), live ? pose(s, 1).z : 1);
+  paint(.12 + (now - t0) / 45000, (now - t0) / 1000, live ? s : Infinity, 1, rest ? 0 : .85);   /* one turn in 45 s */
 }
 function frame(now) {
   raf = requestAnimationFrame(frame);
-  if (now - last < 1000 / (solving ? FPS_SOLVE : FPS_IDLE) - 2) return;
+  if (now - last < 1000 / (introAt ? FPS_INTRO : solving ? FPS_SOLVE : FPS_IDLE) - 2) return;
   last = now; draw(now);
 }
 const covered = () => body.classList.contains('hasbg') && body.dataset.v === 'timer';
-const want = () => ready && !calm && !html.classList.contains('lite') && !document.hidden && !covered();
+const want = () => ready && !calm && (introAt > 0 || !lite()) && !document.hidden && !covered();
 function sync() {
   solving = !!document.querySelector('#vtimer.solving'); html.classList.toggle('sk-run', solving);
   if (want()) { if (!raf) { last = 0; raf = requestAnimationFrame(frame) } }
@@ -144,21 +171,20 @@ function show() { cv.style.backgroundImage = 'none'; draw(performance.now()); ht
 cv.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; ready = false; sync() });
 cv.addEventListener('webglcontextrestored', () => { init().then(show).catch(() => {}) });
 document.addEventListener('visibilitychange', sync);
+addEventListener('resize', () => draw(performance.now()));
 const mo = new MutationObserver(sync);
 mo.observe(body, { attributes: true, attributeFilter: ['class', 'data-v'] });
 const tv = document.getElementById('vtimer'); if (tv) mo.observe(tv, { attributes: true, attributeFilter: ['class'] });
 /* used by tools/make_assets.py: render at any size/zoom and return a PNG, so icons are pixel-identical to the live backdrop */
 function snap(size, zoom, t) {
   if (!ready) return null;
-  cv.width = cv.height = size; gl.viewport(0, 0, size, size); gl.uniform1f(uZoom, zoom || 1); gl.uniform1f(uPx, size);
-  gl.uniform1f(uRot, .12 + (t || 0) / 110); gl.uniform1f(uTime, t || 0);
-  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  resize(size, zoom || 1);
+  paint(.12 + (t || 0) / 45, t || 0, Infinity, zoom || 1, 0);
   const u = cv.toDataURL('image/png');
-  cv.width = cv.height = SIZE; gl.viewport(0, 0, SIZE, SIZE); gl.uniform1f(uZoom, 1); gl.uniform1f(uPx, SIZE);
+  draw(performance.now());
   return u;
 }
-window.SaturnSky = { snap, pause() { if (raf) { cancelAnimationFrame(raf); raf = 0 } }, resume: sync };
-
-/* lite phones and reduced motion keep the still picture (already the canvas background); everyone else gets the live planet */
-if (!html.classList.contains('lite')) init().then(show).catch(() => { cv.style.backgroundImage = '' });
+/* resolves once the live planet can draw; lite and reduced-motion cases are handled by want() */
+const up = lite() && calm ? Promise.resolve() : init().then(show).catch(() => { cv.style.backgroundImage = '' });
+window.SaturnSky = { snap, ready: up, intro() { if (ready && !calm) { introAt = performance.now(); draw(introAt); sync() } }, pause() { if (raf) { cancelAnimationFrame(raf); raf = 0 } }, resume: sync };
 })();

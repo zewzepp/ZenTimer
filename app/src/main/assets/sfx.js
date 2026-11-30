@@ -96,8 +96,8 @@ const FX={
     const h=hit('intro');
     sub(h,t,58,1.5,.5);osc(h,t,50,92,1.7,.2,.5);                                       /* low swell: the planet rising */
     air(h,t+.1,1.3,500,5200,.1);                                                        /* the ring plane catching light */
-    [0,7,12,16,19,24].forEach((s,i)=>glass(h,t+.35+i*.14+jt(),st(s+12),.9,.1+i*.015));   /* ring shimmer, quiet and arriving */
-    tick(h,t+1.4,.4,3800);glass(h,t+1.4,st(-5),1.1,.5);glass(h,t+1.4,st(2),1.1,.36);glass(h,t+1.4,st(7),1.2,.3);sub(h,t+1.4,100,.5,.5);   /* the name lands */
+    [0,7,12,16,19,24].forEach((s,i)=>glass(h,t+.5+i*.26+jt(),st(s+12),.9,.1+i*.015));   /* ring shimmer, quiet and arriving */
+    tick(h,t+1.9,.4,3800);glass(h,t+1.9,st(-5),1.1,.5);glass(h,t+1.9,st(2),1.1,.36);glass(h,t+1.9,st(7),1.2,.3);sub(h,t+1.9,100,.5,.5);   /* the name lands */
     dest=keepD;send=keepS;
   },
   exit:t=>{const h=hit('exit');air(h,t,.22,4400,700,.14);glass(h,t+.02,st(-5),.22,.3);tick(h,t,.2,3600)}
