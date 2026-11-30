@@ -5,14 +5,14 @@ Push to GitHub and Actions builds the APK (Actions tab, latest run, Artifacts, S
 Local build: `gradle assembleDebug` (JDK 17 and the Android SDK).
 
 ## Layout
-- `saturn.css` is the single stylesheet. Tokens sit at the top: void background, Saturn gold accent, six sticker colours.
-- `sky.js` draws Saturn on one WebGL canvas behind every screen. Textures live in `assets/sat/`. Poses per screen are CSS variables at the end of `saturn.css`.
+- `saturn.css` is the single stylesheet. Tokens sit at the top: void background, pale gold and light blue (dark mode), dark gold and navy (light mode), six sticker colours.
+- `sky.js` draws Saturn on one WebGL canvas behind every screen, always centred. It is backlit: thin lit crescent, glowing rings, drifting debris. Textures live in `assets/sat/`. Per-screen opacity is a CSS variable at the end of `saturn.css`.
 - `sfx.js` synthesises every sound. Each recipe stacks tick, glass, sub, air and tail layers, and `TRIM` holds the measured peak trim per sound.
 - Fonts are bundled in `assets/fonts/` (Archivo Black, DM Sans, Anonymous Pro, all OFL). The app works offline.
 - The native bridge is `SaturnNative` (haptics, theme colour, lite-mode check).
 
 ## Tools
-`tools/make_assets.py` rebuilds the Saturn textures, the still image and the launcher icons (needs numpy and Pillow).
+`tools/make_assets.py` rebuilds the Saturn textures, the still image, the logo mark and the launcher icons. The pictures are screenshots of the live shader (`SaturnSky.snap`), so the icon always matches the backdrop. Needs numpy, Pillow and playwright with Chromium.
 `tools/sfx-check.py` renders every sound offline in headless Chromium and prints peak levels.
 
 ## Custom background

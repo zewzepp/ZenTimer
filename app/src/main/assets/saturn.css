@@ -11,10 +11,10 @@
   color-scheme:dark;
   --bg:#05070D;--surf:rgba(8,11,18,.8);--surf2:rgba(24,31,46,.88);--edge:transparent;--line:rgba(255,255,255,.16);--line2:rgba(255,255,255,.28);
   --ink:#FFFFFF;--mut:#B8C2D2;--on:#0B1220;
-  --w:#F2F5F9;--y:#B4CAEA;--r:#E5646E;--o:#8FB0E0;--g:#4FC38A;--b:#7396CC;--s:#9AAAC2;--acc3:#E2C48B;--sat:#E3C48A;--sat2:#B79A64;
+  --w:#F2F5F9;--y:#B4CAEA;--r:#E5646E;--o:#8FB0E0;--g:#4FC38A;--b:#7396CC;--s:#9AAAC2;--acc3:#E6D29B;--lb:#9CC8F0;--gd:#E6D29B;
   --ok:var(--g);--bad:var(--r);--warn:var(--y);--acc:var(--w);--acc2:var(--mut);
   --card:var(--surf);--card2:var(--surf2);--st:var(--bg);--sh:none;
-  --mk-on:#F2F5F9;--mk-off:#44506A;--hi:#FFFFFF;--hi-on:#0B1220;--hie:#97A4BA;
+  --mk-on:#F2F5F9;--mk-off:#44506A;--hi:#E6D29B;--hi-on:#0B1220;--hie:#A88F52;
   --sheet:rgba(8,11,18,.92);--cell:#0B1220;--hl:inset 0 1px 0 rgba(255,255,255,.16);--drop:0 10px 30px rgba(0,0,0,.35);
   --blob1:rgba(22,64,150,.62);--blob2:rgba(12,40,104,.78);--blob3:rgba(120,132,152,.32);
   --bf:none;--bfs:none;
@@ -28,7 +28,7 @@
 html.light{
   color-scheme:light;
   --bg:#EEF1F6;--surf:rgba(255,255,255,.74);--surf2:rgba(255,255,255,.86);--edge:transparent;--line:rgba(75,85,99,.22);--line2:rgba(75,85,99,.4);
-  --ink:#1F2937;--mut:#4B5563;--mk-on:#1F2937;--mk-off:#C0CADA;--hi:#1F2937;--hi-on:#FFFFFF;--hie:#000;--acc3:#7A5A1F;--sat:#B58A2E;--sat2:#8A6A2B;
+  --ink:#1F2937;--mut:#4B5563;--mk-on:#1F2937;--mk-off:#C0CADA;--hi:#1B2C63;--hi-on:#FFFFFF;--hie:#0E1738;--acc3:#8A6A1F;--lb:#1B2C63;--gd:#8A6A1F;
   --sheet:rgba(244,249,254,.84);--cell:#E8F0F8;--hl:inset 0 1px 0 rgba(255,255,255,.9);--drop:0 10px 30px rgba(60,90,130,.18);
   --blob1:rgba(30,150,230,.42);--blob2:rgba(90,185,240,.45);--blob3:rgba(255,255,255,.95);
 }
@@ -79,7 +79,7 @@ body[data-dir=back] .view.on{animation-name:vInB}
 .hm{height:100%;max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 16px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;overscroll-behavior:contain;text-align:left}
 .hm-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;padding:2px 0 6px}
 .hm-brand{display:flex;align-items:center;gap:12px;min-width:0}
-.hm-brand svg{width:40px;height:40px;flex:none}
+.hm-brand svg,.hm-brand img{width:44px;height:44px;flex:none}
 .hm-name{font:400 1.55rem/1 var(--display);letter-spacing:-.01em}
 .hm-snd{width:44px;height:44px;border:0;border-radius:var(--rad);background:var(--surf2);color:var(--ink);box-shadow:0 3px 0 var(--edge);display:grid;place-items:center;position:relative;overflow:hidden;cursor:pointer;
   transition:transform .07s var(--snap),box-shadow .07s var(--snap)}
@@ -676,14 +676,18 @@ html.lite *{-webkit-backdrop-filter:none!important;backdrop-filter:none!importan
   background:url(sat/still.png) center/100% 100% no-repeat;
   transform:translate(var(--sx),var(--sy)) scale(var(--ss));opacity:var(--so);
   transition:transform .8s var(--e),opacity .5s var(--e);will-change:transform,opacity}
-html{--sx:0px;--sy:46vh;--ss:1;--so:.9}
-body[data-v=timer]{--sx:0px;--sy:-8vh;--ss:.6;--so:.42}
-html.sk-run body[data-v=timer]{--so:.3}
-body:is([data-v=algs],[data-v=pll],[data-v=ctrain]){--sx:-18vw;--sy:-30vh;--ss:.7;--so:.42}
-html.boot{--sx:0px;--sy:-8vh;--ss:.88;--so:0}
+html{--sx:0px;--sy:0px;--ss:1;--so:.8}
+body[data-v=timer]{--so:.7}
+html.sk-run body[data-v=timer]{--so:.35}
+body:is([data-v=algs],[data-v=pll],[data-v=ctrain]){--so:.45}
+html.boot{--ss:.88;--so:0}
 html.boot.sat-in{--ss:1;--so:1}
 body.hasbg[data-v=timer] #sat{opacity:0}
 @media(prefers-reduced-motion:reduce){#sat{transition:none}}
 /* home waits behind the intro, then rises in once Saturn has settled */
 html.boot #vhome{opacity:0;transform:translateY(12px);pointer-events:none}
 #vhome{transition:opacity .5s var(--e) .1s,transform .5s var(--e) .1s}
+/* tiles sit on a solid glass layer so text never fights the rings; light mode turns Saturn into a navy watermark */
+.big:not(.soon){background-color:var(--surf)}
+.big.soon{background-color:color-mix(in srgb,var(--surf) 70%,transparent)}
+html.light #sat{opacity:calc(var(--so) * .36)}
