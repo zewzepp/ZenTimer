@@ -239,7 +239,7 @@ new MutationObserver(calmT).observe($('vhome'),{attributes:true,attributeFilter:
 HM.addEventListener('pointerdown',calmT,{passive:true});
 autoPerf();calmT();
 window.Saturn={ask};
-setTimeout(()=>(window.requestIdleCallback||setTimeout)(warm),5200);
+setTimeout(()=>(window.requestIdleCallback||setTimeout)(warm),7500);
 setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>{try{SaturnC.init()}catch(e){}}),4200);
 lay();opts();gen();render();
 })();

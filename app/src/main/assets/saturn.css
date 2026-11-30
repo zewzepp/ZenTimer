@@ -133,13 +133,20 @@ html.light .bi img{filter:invert(.88) hue-rotate(180deg)!important}
    INTRO — the Saturn canvas is the show; only the name sits on top
    ========================================================================= */
 #intro{position:fixed;inset:0;z-index:100;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;cursor:default;touch-action:pan-y;
-  transition:opacity .35s ease,transform .35s var(--snap)}
-#intro.out{opacity:0;transform:scale(1.04);pointer-events:none}
+  transition:opacity .35s ease,transform .35s ease}
+#intro.out{opacity:0;transform:translateY(-10px);pointer-events:none}
 #intro:not(.go) *{animation-play-state:paused!important}
 .in-c{display:flex;flex-direction:column;align-items:center;gap:26px;margin-top:54vh;position:relative}
-.in-t{font:400 clamp(2rem,10.5vw,3.1rem)/1 var(--display);letter-spacing:-.02em;margin:0;overflow:hidden;padding:2px 4px 6px}
-.in-t span{display:block;animation:inRise .65s var(--ease) 1.9s backwards}
-@keyframes inRise{from{transform:translateY(135%)}}
+.in-t{font:400 clamp(2rem,10.5vw,3.1rem)/1 var(--display);letter-spacing:-.02em;margin:0;padding:2px 4px 6px;white-space:pre}
+.in-t span{display:block;position:relative}
+.in-t b{position:relative;display:inline-block;font-weight:400;color:transparent}
+.in-t b.mv::after{content:attr(data-m);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:700 .46em var(--mono);color:#c9a566}
+.in-t b.on{color:var(--ink);animation:inLock .45s ease-out}
+@keyframes inLock{from{color:#ffd98a;transform:translateY(-3px)}}
+/* the orbiting light crossing the name, in step with the letters locking */
+.in-t i{position:absolute;left:0;right:0;bottom:-8px;height:2px;pointer-events:none;opacity:0;animation:inLight 1s linear 2s}
+.in-t i::after{content:"";position:absolute;right:100%;margin-right:-6px;width:56px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#ffe3a6)}
+@keyframes inLight{0%{opacity:0;transform:translateX(0)}12%,85%{opacity:1}100%{opacity:0;transform:translateX(100%)}}
 /* =========================================================================
    TIMER
    ========================================================================= */
@@ -670,9 +677,15 @@ html.sk-run body[data-v=timer]{--so:.35}
 body:is([data-v=algs],[data-v=pll],[data-v=ctrain]){--so:.45}
 html.boot{--ss:.88;--sy:-5vh;--so:0}
 html.boot.sat-in{--so:1}
-html.lite #sat{transition-duration:.8s,.5s!important}
+/* hand-off: title leaves, Saturn glides home, then header and tiles rise one after another */
+html.enter #sat{transition:transform .9s cubic-bezier(.45,0,.2,1),opacity .9s ease}
+html.lite.enter #sat{transition-duration:.9s,.9s!important}
+html.lite #intro{transition-duration:.35s!important}
+html.enter #vhome{transition:none}
+html.enter #vhome :is(.hm-top,.big){animation:homeIn .5s var(--e) calc(.28s + var(--in,0) * 60ms) backwards}
+@keyframes homeIn{from{opacity:0;transform:translateY(14px)}}
 body.hasbg[data-v=timer] #sat{opacity:0}
-@media(prefers-reduced-motion:reduce){#sat{transition:none}}
+@media(prefers-reduced-motion:reduce){#sat{transition:none!important}html.enter #vhome :is(.hm-top,.big){animation:none}}
 /* home waits behind the intro, then rises in once Saturn has settled */
 html.boot #vhome{opacity:0;transform:translateY(12px);pointer-events:none}
 #vhome{transition:opacity .5s var(--e) .1s,transform .5s var(--e) .1s}

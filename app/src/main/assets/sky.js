@@ -8,7 +8,7 @@ const cv = document.getElementById('sat'); if (!cv) return;
 const html = document.documentElement, body = document.body;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FPS_INTRO = 60, FPS_IDLE = 30, FPS_SOLVE = 12, INTRO = 3.5;
-let gl = null, uRot = null, uTime = null, uZoom = null, uPx = null, loc = null, raf = 0, last = 0, ready = false, solving = false, t0 = performance.now(), lost = false, introAt = 0, U = {};
+let gl = null, uRot = null, uTime = null, uZoom = null, uPx = null, loc = null, raf = 0, last = 0, ready = false, solving = false, t0 = performance.now(), lost = false, introAt = 0, orbit0 = 0, U = {};
 const lite = () => html.classList.contains('lite');
 /* render at screen resolution, capped for fill-rate */
 const size = () => Math.max(256, Math.min(lite() ? 720 : 1080, Math.round(cv.clientWidth * (window.devicePixelRatio || 1))));
@@ -23,7 +23,7 @@ function pose(s, zoom) {
 }
 function paint(rot, time, s, zoom, comet) {
   const q = pose(s, zoom);
-  gl.uniform1f(U.uHead, .6 + q.sweep + (isFinite(s) ? Math.max(0, s - 2.3) : time) * .22);
+  gl.uniform1f(U.uHead, .6 + q.sweep + (isFinite(s) ? Math.max(0, s - 2.3) : time - orbit0) * .22);
   gl.uniform1f(U.uComet, comet); gl.uniform1f(uRot, rot); gl.uniform1f(uTime, time);
   gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
@@ -152,7 +152,7 @@ function draw(now) {
   if (s >= INTRO) { introAt = 0; sync() }
   const live = introAt > 0, rest = !live && (calm || lite());
   resize(size(), live ? pose(s, 1).z : 1);
-  paint(.12 + (now - t0) / 45000, (now - t0) / 1000, live ? s : Infinity, 1, rest ? 0 : .85);   /* one turn in 45 s */
+  paint(.12 + (now - t0) / 45000, (now - t0) / 1000, live ? s : Infinity, 1, rest ? 0 : .85 * (lite() ? 1 - ease(2.6, INTRO, s) : 1));   /* one turn in 45 s */
 }
 function frame(now) {
   raf = requestAnimationFrame(frame);
@@ -186,5 +186,5 @@ function snap(size, zoom, t) {
 }
 /* resolves once the live planet can draw; lite and reduced-motion cases are handled by want() */
 const up = lite() && calm ? Promise.resolve() : init().then(show).catch(() => { cv.style.backgroundImage = '' });
-window.SaturnSky = { snap, ready: up, intro() { if (ready && !calm) { introAt = performance.now(); draw(introAt); sync() } }, pause() { if (raf) { cancelAnimationFrame(raf); raf = 0 } }, resume: sync };
+window.SaturnSky = { snap, ready: up, intro() { if (ready && !calm) { introAt = performance.now(); orbit0 = (introAt - t0) / 1000 + 2.3; draw(introAt); sync() } }, pause() { if (raf) { cancelAnimationFrame(raf); raf = 0 } }, resume: sync };
 })();
