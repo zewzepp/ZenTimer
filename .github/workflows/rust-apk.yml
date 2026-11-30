@@ -3,8 +3,13 @@ on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run: { working-directory: x9timer-rs }
     steps:
       - uses: actions/checkout@v4
+      - name: Unpack project
+        working-directory: .
+        run: rm -rf x9timer-rs && unzip -q x9timer-rs.zip
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - name: Tools
@@ -24,5 +29,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: X9Timer-rust
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: x9timer-rs/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
