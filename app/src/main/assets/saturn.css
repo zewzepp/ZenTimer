@@ -138,7 +138,7 @@ html.light .bi img{filter:invert(.88) hue-rotate(180deg)!important}
 #intro:not(.go) *{animation-play-state:paused!important}
 .in-c{display:flex;flex-direction:column;align-items:center;gap:26px;margin-top:54vh;position:relative}
 .in-t{font:400 clamp(2rem,10.5vw,3.1rem)/1 var(--display);letter-spacing:-.02em;margin:0;padding:2px 4px 6px;white-space:pre}
-.in-t span{display:block;position:relative}
+.in-t span{display:block;position:relative;color:transparent}   /* hidden until intro.js reveals each letter */
 .in-t b{position:relative;display:inline-block;font-weight:400;color:transparent}
 .in-t b.mv::after{content:attr(data-m);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:700 .46em var(--mono);color:#c9a566}
 .in-t b.on{color:var(--ink);animation:inLock .45s ease-out}
