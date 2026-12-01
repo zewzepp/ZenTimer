@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Saturn Timer">
 <title>Saturn Timer</title>
-<script>(function(){try{var n=navigator,c=n.connection;if((window.SaturnNative&&SaturnNative.lite())||(n.hardwareConcurrency||8)<=4||(n.deviceMemory||8)<=3||(c&&c.saveData))document.documentElement.classList.add("lite")}catch(e){}})()</script>
+<script>(function(){try{var n=navigator,c=n.connection;if((window.SaturnNative&&SaturnNative.lite())||(!/iPhone|iPad/.test(n.userAgent)&&(n.hardwareConcurrency||8)<=4)||(n.deviceMemory||8)<=3||(c&&c.saveData))document.documentElement.classList.add("lite")}catch(e){}})()</script>
 <link rel="preload" href="fonts/archivo-black.woff" as="font" type="font/woff" crossorigin><link rel="preload" href="fonts/dm-sans.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="saturn.css"></head><body>
 <div id="bg"><video id="bgv" muted loop playsinline autoplay disablepictureinpicture></video></div><div id="bgd"></div><canvas id="sat" aria-hidden="true"></canvas>

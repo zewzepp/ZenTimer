@@ -229,7 +229,7 @@ addEventListener('pagehide',flush);
 // automatic performance + battery saving (no setting): slow phones, data saver, battery saver or a low battery switch the light mode on by themselves
 const RT=document.documentElement;let bat=null;
 function autoPerf(){const n=navigator,c=n.connection,low=bat&&!bat.charging&&bat.level<=.2,
-  on=(window.SaturnNative&&SaturnNative.lite())||(n.hardwareConcurrency||8)<=4||(n.deviceMemory||8)<=3||(c&&c.saveData)||low||matchMedia('(prefers-reduced-data: reduce)').matches?1:0;
+  on=(window.SaturnNative&&SaturnNative.lite())||(!/iPhone|iPad/.test(n.userAgent)&&(n.hardwareConcurrency||8)<=4)||(n.deviceMemory||8)<=3||(c&&c.saveData)||low||matchMedia('(prefers-reduced-data: reduce)').matches?1:0;
  if(on===LT&&RT.classList.contains('lite')==!!on)return;LT=on;RT.classList.toggle('lite',!!on);vidSync()}
 try{navigator.getBattery&&navigator.getBattery().then(b=>{bat=b;['levelchange','chargingchange'].forEach(n=>b.addEventListener(n,autoPerf));autoPerf()}).catch(()=>{})}catch(e){}
 // nothing animates while the app is in the background, and the home glow stops after a few idle seconds

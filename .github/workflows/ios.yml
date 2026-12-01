@@ -1,0 +1,34 @@
+name: Build IPA
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Unsigned build: sign it when installing (Sideloadly, AltStore, etc.)
+      - name: Build IPA
+        run: |
+          set -euo pipefail
+          APP=Payload/SaturnTimer.app
+          mkdir -p "$APP"
+          xcrun --sdk iphoneos swiftc -sdk "$(xcrun --sdk iphoneos --show-sdk-path)" \
+            -target arm64-apple-ios15.0 -swift-version 5 -parse-as-library -O \
+            ios/App.swift -o "$APP/SaturnTimer"
+          cp ios/Info.plist "$APP/"
+          cp -R app/src/main/assets "$APP/assets"
+          ICON=app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          sips -z 120 120 "$ICON" --out "$APP/AppIcon60x60@2x.png"
+          sips -z 180 180 "$ICON" --out "$APP/AppIcon60x60@3x.png"
+          plutil -lint "$APP/Info.plist"
+          zip -qr SaturnTimer.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SaturnTimer-iOS
+          path: SaturnTimer.ipa
+          if-no-files-found: error

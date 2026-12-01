@@ -1,8 +1,10 @@
 # Saturn Timer
 
-A cube timer for Android. The app is a WebView around the files in `app/src/main/assets/`.
+A cube timer for Android and iOS. The app is a WebView around the files in `app/src/main/assets/`.
 Push to GitHub and Actions builds the APK (Actions tab, latest run, Artifacts, SaturnTimer).
 Local build: `gradle assembleDebug` (JDK 17 and the Android SDK).
+iOS: `ios/App.swift` wraps the same assets; the "Build IPA" workflow uploads an unsigned IPA (artifact SaturnTimer-iOS) to sign at install.
+Web: the "Deploy web app" workflow publishes the assets to GitHub Pages with offline support (`tools/build_web.py`).
 
 ## Layout
 - `saturn.css` is the single stylesheet. Tokens sit at the top: void background, pale gold and light blue (dark mode), dark gold and navy (light mode), six sticker colours.
