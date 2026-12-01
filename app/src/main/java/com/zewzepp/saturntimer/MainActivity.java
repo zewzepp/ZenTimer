@@ -9,6 +9,7 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -66,6 +67,13 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void timerOrientation(final boolean onePhone) {
+            runOnUiThread(() -> setRequestedOrientation(onePhone
+                    ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                    : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT));
+        }
+
+        @JavascriptInterface
         public boolean lite() {
             try {
                 ActivityManager am = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
@@ -106,6 +114,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
         setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
 
         tts = new TextToSpeech(getApplicationContext(), status -> {
@@ -237,3 +246,4 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 }
+

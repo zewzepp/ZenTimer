@@ -7,6 +7,7 @@ try{localStorage.removeItem('saturnw')}catch(e){}
 let sv=0,LT=0,lim=150;const flush=()=>{clearTimeout(sv);sv=0;try{localStorage.setItem('saturn',JSON.stringify(D))}catch(e){}},save=()=>{if(!sv)sv=setTimeout(flush,350)},ses=()=>D.S[D.c],V=$('vtimer'),IN=()=>D.set.insp;
 // views
 async function wake(){try{const w=D.set.keep&&document.body.dataset.v=='timer'&&!document.hidden;try{window.SaturnNative&&SaturnNative.keepOn&&SaturnNative.keepOn(!!w)}catch(_){}if(w&&!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request('screen');wl.onrelease=()=>wl=null}else if(!w&&wl)wl.release()}catch(e){}}
+function orient(){try{if(window.SaturnNative&&SaturnNative.timerOrientation)SaturnNative.timerOrientation(!!D.set.two&&document.body.dataset.v=='timer')}catch(e){}}
 const HM=$('vhome').firstElementChild,RM=matchMedia('(prefers-reduced-motion: reduce)').matches;let navBusy=0;
 /* screen changes: the new screen rises 12 px and fades in (back to home: settles from 98.5%), the old one fades out; Saturn eases to the new screen's pose in CSS */
 function viewSwap(v){
@@ -17,7 +18,7 @@ function viewSwap(v){
  document.body.dataset.dir=v=='home'?'back':'fwd';
  void nx.offsetWidth;nx.classList.add('on');
 }
-const setV=v=>{if(v=='home')homeReset();document.body.dataset.v=v;viewSwap(v);wake()};
+const setV=v=>{if(v=='home')homeReset();document.body.dataset.v=v;orient();viewSwap(v);wake()};
 history.replaceState({v:'home'},'');setV('home');setTimeout(homeStats,0);
 setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>SaturnC.init()),3800);
 addEventListener('popstate',e=>setV(e.state&&e.state.v||'home'));document.addEventListener('visibilitychange',wake);
@@ -79,10 +80,10 @@ addEventListener('resize',()=>fit(1));
 function showLast(){const r=shown?ses().t.slice(-1)[0]:null;disp(r?lab(r):fmt(0));$('xPh').textContent=r?phTxt(r):'';$('xAct').style.visibility=r?'visible':'hidden';if(r){const q=$('xAct').querySelectorAll('button');q[0].disabled=r.p>=2;q[1].disabled=r.p==3;q[2].disabled=!(r.u&&r.u.length)}}
 function beep(f){try{ac=ac||new AudioContext();if(ac.state=='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.6,t+.01);g.gain.setValueAtTime(.6,t+.2);g.gain.exponentialRampToValueAtTime(.0001,t+.32);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.34)}catch(e){}}
 function say(s){if(D.set.alert==1){try{SFX.play(s>8?'al2':'al1',true)}catch(e){}}else if(D.set.alert==2&&window.AndroidTTS){try{AndroidTTS.speak(s+' seconds')}catch(e){}}else if(D.set.alert==2&&window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(s+' seconds'))}}
-function showI(){const L=D.set.ilen,e=(performance.now()-iT)/1000;disp(e<L?Math.floor(e):e<L+2?'+2':'DNF');[8,12].forEach((a,n)=>{if(e>=a&&e<L&&!al[n]){al[n]=1;say(a)}})}
+function showI(){const L=D.set.ilen,e=(performance.now()-iT)/1000;disp(e<=L?String(Math.max(0,L-Math.floor(e))):e<L+2?'+2':'DNF');[8,12].forEach((a,n)=>{if(e>=a&&e<L&&!al[n]){al[n]=1;say(a)}})}
 function insp(){st='insp';al=[0,0];iT=performance.now();cls('insp');try{if(D.set.alert==1){ac=ac||new AudioContext();ac.resume()}}catch(e){}showI();iI=setInterval(showI,25);$('xAct').style.visibility='hidden';$('xPh').textContent=''}
 let lt=0,ltx='';function loop(){if(st!='run')return;const n=performance.now(),t=n-t0;if(!LT||n-lt>=33){lt=n;const s=D.set.live==0?fmt(t):D.set.live==1?secs(t):'• • •';if(s!==ltx){ltx=s;disp(s)}}raf=requestAnimationFrame(loop)}
-function start(){clearInterval(iI);const L=D.set.ilen,e=pv=='insp'?(performance.now()-iT)/1000:0;pen=pv=='insp'?(e>L+2?3:e>L?2:0):0;
+function start(){clearInterval(iI);const L=D.set.ilen,e=pv=='insp'?(performance.now()-iT)/1000:0;pen=pv=='insp'?(e>=L+2?3:e>L?2:0):0;
  st='run';ltx='';sp=[];t0=performance.now();cls('');$('xAct').style.visibility='hidden';$('xPh').textContent='';V.classList.add('solving');hint(0);P('start');loop()}
 function stop(){const t=performance.now()-t0;cancelAnimationFrame(raf);st='idle';shown=true;V.classList.remove('solving');
  const prev=ses().t.map(val).filter(isFinite),nv=pen==3?Infinity:Math.round(t)+(pen==2?2000:0);P(prev.length&&nv<prev.reduce((a,b)=>a<b?a:b)?'pb':'stop');ses().t.push({t:Math.round(t),p:pen,s:scr,d:Date.now(),...(sp.length?{ph:sp.slice()}:{})});save();render();opts();setTimeout(gen,30)}
@@ -165,8 +166,8 @@ function buildS(){$('xBody').innerHTML=SP.map(s=>s.length==1?`<div class="sg">${
 let themed=null;
 function theme(){const d=!!D.set.dark,go=()=>{document.documentElement.classList.toggle('light',!d);const t=$('tc');if(t)t.content=d?'#05070D':'#EEF1F6';themeBtn();try{window.SaturnNative&&SaturnNative.theme&&SaturnNative.theme(d)}catch(_){}};
  const fade=themed!==null&&themed!==d&&document.startViewTransition&&!RM;themed=d;fade?document.startViewTransition(go):go()}
-function lay(){bgApply();theme();try{SFX.cfg({ui:D.set.ui,vol:D.set.vol})}catch(e){}V.classList.toggle('two',!!D.set.two);$('xScr').dataset.z=D.set.ssz;$('xBulb').classList.toggle('on',!!D.set.insp);$('xBulb').setAttribute('aria-pressed',!!D.set.insp)}
-function apply(k){save();lay();if(k=='vol')setTimeout(()=>P('pick'),0);if(k=='ui'&&D.set.ui)setTimeout(()=>P('on'),0);if(k=='keep')wake();if(k=='two'){tab(0);buildS()}render()}
+function lay(){bgApply();theme();try{SFX.cfg({ui:D.set.ui,vol:D.set.vol})}catch(e){}V.classList.toggle('two',!!D.set.two);document.body.dataset.two=D.set.two?'1':'0';$('xScr').dataset.z=D.set.ssz;$('xBulb').classList.toggle('on',!!D.set.insp);$('xBulb').setAttribute('aria-pressed',!!D.set.insp)}
+function apply(k){save();lay();if(k=='vol')setTimeout(()=>P('pick'),0);if(k=='ui'&&D.set.ui)setTimeout(()=>P('on'),0);if(k=='keep')wake();if(k=='two'){orient();tab(0);buildS()}render()}
 $('xSet').onclick=()=>{buildS();$('xS').classList.add('on')};
 $('xS').onclick=e=>{if(e.target.id=='xS'||e.target.closest('#xX'))$('xS').classList.remove('on')};
 $('xBody').onclick=e=>{const t=e.target,sw=t.closest('.sw'),b=t.closest('.ddb'),it=t.closest('.ddi');
@@ -243,3 +244,4 @@ setTimeout(()=>(window.requestIdleCallback||setTimeout)(warm),7500);
 setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>{try{SaturnC.init()}catch(e){}}),4200);
 lay();opts();gen();render();
 })();
+

@@ -7,8 +7,8 @@
 const cv = document.getElementById('sat'); if (!cv) return;
 const html = document.documentElement, body = document.body;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const FPS_INTRO = 60, FPS_IDLE = 30, FPS_SOLVE = 12, INTRO = 3.5;
-let gl = null, uRot = null, uTime = null, uZoom = null, uPx = null, loc = null, raf = 0, last = 0, ready = false, solving = false, t0 = performance.now(), lost = false, introAt = 0, orbit0 = 0, U = {};
+const FPS_INTRO = 60, FPS_IDLE = 30, FPS_SOLVE = 12, INTRO = 3.8, INTRO_TURN = .22;
+let gl = null, uRot = null, uTime = null, uZoom = null, uPx = null, loc = null, raf = 0, last = 0, ready = false, solving = false, t0 = performance.now(), lost = false, introAt = 0, orbit0 = 0, introSpin = 0, U = {};
 const lite = () => html.classList.contains('lite');
 /* render at screen resolution, capped for fill-rate */
 const size = () => Math.max(256, Math.min(lite() ? 720 : 1080, Math.round(cv.clientWidth * (window.devicePixelRatio || 1))));
@@ -16,9 +16,11 @@ function resize(n, zoom) { if (cv.width !== n) cv.width = cv.height = n; gl.view
 const ease = (a, b, t) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x) };
 /* s = seconds into the intro; Infinity = resting pose */
 function pose(s, zoom) {
-  const el = (4 + 20 * ease(.8, 2.8, s)) * Math.PI / 180, sweep = ease(.45, 2.3, s), z = zoom * (1.4 - .4 * ease(0, 2.8, s));
+  const el = (5 + 22 * ease(.35, 3.2, s)) * Math.PI / 180;
+  const sweep = ease(.18, 2.7, s);
+  const z = zoom * (1.28 + .42 * ease(.15, 1.2, s) - .70 * ease(1.2, INTRO, s));
   gl.uniform1f(U.SE, Math.sin(el)); gl.uniform1f(U.CE, Math.cos(el));
-  gl.uniform1f(U.uSun, ease(0, 1.1, s)); gl.uniform1f(U.uSweep, sweep); gl.uniform1f(uZoom, z);
+  gl.uniform1f(U.uSun, ease(.3, 1.45, s)); gl.uniform1f(U.uSweep, sweep); gl.uniform1f(uZoom, z);
   return { sweep, z };
 }
 function paint(rot, time, s, zoom, comet) {
@@ -148,11 +150,16 @@ async function init() {
 
 function draw(now) {
   if (!ready || lost) return;
-  const s = introAt ? (now - introAt) / 1000 : Infinity;
-  if (s >= INTRO) { introAt = 0; sync() }
-  const live = introAt > 0, rest = !live && (calm || lite());
+  let s = introAt ? (now - introAt) / 1000 : Infinity, live = introAt > 0;
+  if (live && s >= INTRO) {
+    introSpin += INTRO_TURN; introAt = 0; live = false; s = Infinity;
+    if (calm || lite()) { if (raf) cancelAnimationFrame(raf); raf = 0 }
+    else sync();
+  }
+  const rest = !live && (calm || lite());
   resize(size(), live ? pose(s, 1).z : 1);
-  paint(.12 + (now - t0) / 45000, (now - t0) / 1000, live ? s : Infinity, 1, rest ? 0 : .85 * (lite() ? 1 - ease(2.6, INTRO, s) : 1));   /* one turn in 45 s */
+  const rot = .12 + (now - t0) / 45000 + introSpin + (live ? INTRO_TURN * ease(0, INTRO, s) : 0);
+  paint(rot, (now - t0) / 1000, live ? s : Infinity, 1, rest ? 0 : .85 * (lite() ? 1 - ease(2.6, INTRO, s) : 1));   /* one turn in 45 s */
 }
 function frame(now) {
   raf = requestAnimationFrame(frame);
@@ -188,3 +195,4 @@ function snap(size, zoom, t) {
 const up = lite() && calm ? Promise.resolve() : init().then(show).catch(() => { cv.style.backgroundImage = '' });
 window.SaturnSky = { snap, ready: up, intro() { if (ready && !calm) { introAt = performance.now(); orbit0 = (introAt - t0) / 1000 + 2.3; draw(introAt); sync() } }, pause() { if (raf) { cancelAnimationFrame(raf); raf = 0 } }, resume: sync };
 })();
+
