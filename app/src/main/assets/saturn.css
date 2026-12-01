@@ -665,7 +665,7 @@ html.lite *{-webkit-backdrop-filter:none!important;backdrop-filter:none!importan
 @media(prefers-contrast:more){:root{--line:rgba(255,255,255,.5)}html.light{--line:rgba(31,41,55,.6)}}
 
 /* ---------- Saturn sky ---------- */
-#sat{position:fixed;z-index:0;left:50%;top:50%;width:min(150vw,125vh);height:min(150vw,125vh);margin:calc(min(150vw,125vh)/-2) 0 0 calc(min(150vw,125vh)/-2);pointer-events:none;
+#sat{position:fixed;z-index:0;left:50%;top:50%;width:min(100vw,100vh);height:min(100vw,100vh);margin:calc(min(100vw,100vh)/-2) 0 0 calc(min(100vw,100vh)/-2);pointer-events:none;
   background:url(sat/still.png) center/100% 100% no-repeat;
   transform:translate(var(--sx),var(--sy)) rotate(var(--sr,0deg)) scale(var(--ss));opacity:var(--so);
   transition:transform .8s var(--e),opacity .5s var(--e);will-change:transform,opacity}
