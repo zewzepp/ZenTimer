@@ -134,18 +134,17 @@ html.light .bi img{filter:invert(.88) hue-rotate(180deg)!important}
   transition:opacity .48s var(--e),transform .48s var(--e)}
 #intro.out{opacity:0;transform:scale(1.018);pointer-events:none}
 #intro:not(.go) *{animation-play-state:paused!important}
-.in-c{display:flex;align-items:center;justify-content:center;margin:0;position:relative;isolation:isolate}
-.in-c::before{content:"";position:absolute;z-index:-1;width:min(78vw,390px);aspect-ratio:2.3;border:1px solid color-mix(in srgb,var(--gd) 54%,transparent);border-left-color:transparent;border-radius:50%;box-shadow:0 0 30px color-mix(in srgb,var(--gd) 18%,transparent);opacity:.22;transform:rotate(-28deg)}
-#intro.go .in-c::before{animation:orbitIn 2.9s var(--e) both}
-@keyframes orbitIn{0%{opacity:0;transform:rotate(-44deg) scale(.64)}22%{opacity:.8}72%{opacity:.48;transform:rotate(8deg) scale(1.04)}100%{opacity:.22;transform:rotate(26deg) scale(1.12)}}
-.in-t{position:relative;font:600 clamp(2rem,10.5vw,3.1rem)/1 var(--display);letter-spacing:-.02em;margin:0;padding:12px 4px;white-space:pre;text-shadow:0 0 30px color-mix(in srgb,var(--gd) 26%,transparent)}
-.in-t span{display:block;position:relative;color:var(--ink)}
-#intro.go .in-t span{animation:titleIn .78s var(--e) .18s both}
-@keyframes titleIn{from{opacity:0;transform:translateY(12px) scale(.96);filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}
-/* A brief glint links the title reveal to the ring sweep behind it. */
-.in-t i{position:absolute;left:-12%;right:-12%;top:50%;height:2px;pointer-events:none;opacity:0;transform:scaleX(.1);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--gd) 85%,white),transparent);filter:drop-shadow(0 0 8px var(--gd))}
-#intro.go .in-t i{animation:titleGlint .92s var(--e) .76s both}
-@keyframes titleGlint{20%,72%{opacity:.9;transform:scaleX(1)}100%{opacity:0;transform:translateX(16px) scaleX(1)}}
+.in-c{display:flex;align-items:center;justify-content:center;margin:0;position:relative}
+.in-t{position:relative;font:600 clamp(2rem,10.5vw,3.1rem)/1 var(--display);letter-spacing:-.02em;margin:0;padding:2px 4px 6px;white-space:pre}
+.in-t span{display:block;position:relative;color:transparent}
+.in-t b{position:relative;display:inline-block;font-weight:600;color:transparent}
+.in-t b.mv::after{content:attr(data-m);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:700 .46em var(--mono);color:#c9a566}
+.in-t b.on{color:var(--ink);animation:inLock .45s ease-out}
+@keyframes inLock{from{color:#ffd98a;transform:translateY(-3px)}}
+/* A short glint crosses the letters as they settle. */
+.in-t i{position:absolute;left:0;right:0;bottom:-8px;height:2px;pointer-events:none;opacity:0;animation:inLight 1s linear 2s}
+.in-t i::after{content:"";position:absolute;right:100%;margin-right:-6px;width:56px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#ffe3a6)}
+@keyframes inLight{0%{opacity:0;transform:translateX(0)}12%,85%{opacity:1}100%{opacity:0;transform:translateX(100%)}}
 /* =========================================================================
    TIMER
    ========================================================================= */
@@ -672,7 +671,7 @@ html.lite *{-webkit-backdrop-filter:none!important;backdrop-filter:none!importan
   transition:transform .8s var(--e),opacity .5s var(--e);will-change:transform,opacity}
 html{--sx:0px;--sy:0px;--sr:0deg;--ss:1;--so:.8}
 body[data-v=timer]{--so:.7}
-body[data-v=timer][data-two="1"] #sat{--sr:90deg}
+@media (pointer:coarse) and (hover:none){body[data-v=timer][data-two="1"] #sat{--sr:90deg}}
 html.sk-run body[data-v=timer]{--so:.35}
 body:is([data-v=algs],[data-v=pll],[data-v=ctrain]){--so:.45}
 html.boot{--ss:.88;--sy:-5vh;--so:0}
