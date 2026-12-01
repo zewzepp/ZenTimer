@@ -18,7 +18,7 @@ const ease = (a, b, t) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))
 function pose(s, zoom) {
   const el = (5 + 22 * ease(.35, 3.2, s)) * Math.PI / 180;
   const sweep = ease(.18, 2.7, s);
-  const z = zoom * (1.28 + .42 * ease(.15, 1.2, s) - .70 * ease(1.2, INTRO, s));
+  const z = zoom * (.84 + .12 * ease(.15, INTRO, s));
   gl.uniform1f(U.SE, Math.sin(el)); gl.uniform1f(U.CE, Math.cos(el));
   gl.uniform1f(U.uSun, ease(.3, 1.45, s)); gl.uniform1f(U.uSweep, sweep); gl.uniform1f(uZoom, z);
   return { sweep, z };
