@@ -9,6 +9,16 @@ android {
         versionCode 4
         versionName '2.0'
     }
+    signingConfigs {
+        debug {
+            if (System.getenv('KEYSTORE_PASSWORD')) {
+                storeFile file('release.keystore')
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias 'x9'
+                keyPassword System.getenv('KEYSTORE_PASSWORD')
+            }
+        }
+    }
     buildTypes {
         release { minifyEnabled false }
     }
