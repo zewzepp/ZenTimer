@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "135359216243",
+    "project_id": "saturntimer",
+    "storage_bucket": "saturntimer.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:135359216243:android:82cfc7eb978999c09f0806",
+        "android_client_info": {
+          "package_name": "com.zewzepp.saturntimer"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "135359216243-7oue9so0emjvvs7oje3ouphj4ihgrojh.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.zewzepp.saturntimer",
+            "certificate_hash": "4fb6d11110c7160fed092e37779862f72f24854c"
+          }
+        },
+        {
+          "client_id": "135359216243-bui0ij65aefqtgk4areb4el4git6ssq9.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBi_h9R_A68Fx7smGerf1x1qAZVmkjNrwM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "135359216243-bui0ij65aefqtgk4areb4el4git6ssq9.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
