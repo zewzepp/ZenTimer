@@ -42,7 +42,7 @@ import androidx.credentials.GetCredentialResponse;
 import androidx.credentials.exceptions.GetCredentialException;
 import androidx.webkit.WebViewAssetLoader;
 
-import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -206,10 +206,7 @@ public class MainActivity extends Activity {
         int id = getResources().getIdentifier("default_web_client_id", "string", getPackageName());
         if (id == 0 || auth() == null) { cb("err", "Sync isn't set up in this build."); return; }
         GetCredentialRequest req = new GetCredentialRequest.Builder()
-                .addCredentialOption(new GetGoogleIdOption.Builder()
-                        .setFilterByAuthorizedAccounts(false)
-                        .setServerClientId(getString(id))
-                        .build())
+                .addCredentialOption(new GetSignInWithGoogleOption.Builder(getString(id)).build())
                 .build();
         CredentialManager.create(this).getCredentialAsync(this, req, new CancellationSignal(),
                 r -> new Handler(Looper.getMainLooper()).post(r),

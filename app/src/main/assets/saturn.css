@@ -707,3 +707,4 @@ html.light #sat{opacity:calc(var(--so) * .36)}
 .ach-btn{font:700 .95rem var(--ui);color:var(--ink);background:var(--surf2);border:0;border-radius:var(--rad);padding:12px 16px;margin:12px 8px 0 0;cursor:pointer;box-shadow:0 3px 0 var(--edge)}
 .ach-btn:active{transform:translateY(3px);box-shadow:none}
 .ach-btn.p{background:var(--gd);color:var(--on)}
+#achAcc small{overflow-wrap:anywhere}
