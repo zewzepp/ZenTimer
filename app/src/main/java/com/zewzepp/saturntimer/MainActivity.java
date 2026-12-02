@@ -232,7 +232,7 @@ public class MainActivity extends Activity {
                     }
 
                     @Override
-                    public void onError(GetCredentialException e) { cb("err", "Sign-in cancelled or failed."); }
+                    public void onError(GetCredentialException e) { cb("err", "Sign-in failed: " + e.getType() + " - " + e.getMessage()); }
                 });
     }
 
