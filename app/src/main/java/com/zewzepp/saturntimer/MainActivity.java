@@ -1,5 +1,6 @@
 package com.zewzepp.saturntimer;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.ActivityManager;
@@ -10,6 +11,7 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -69,6 +71,7 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> picker;
     private TextToSpeech tts;
     private boolean ttsReady = false;
+    private PermissionRequest pendingPerm;
 
     /** Exposed to the web app as window.SaturnNative */
     public class Native {
@@ -132,6 +135,34 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public String uid() {
+            FirebaseAuth a = auth();
+            FirebaseUser u = a == null ? null : a.getCurrentUser();
+            return u == null ? "" : u.getUid();
+        }
+
+        /** Display name for Community; falls back to the part of the email before the @. */
+        @JavascriptInterface
+        public String name() {
+            FirebaseAuth a = auth();
+            FirebaseUser u = a == null ? null : a.getCurrentUser();
+            if (u == null) return "";
+            String n = u.getDisplayName();
+            if (n != null && !n.trim().isEmpty()) return n.trim();
+            String e = u.getEmail();
+            return e == null ? "" : e.split("@")[0];
+        }
+
+        /** Fresh Firebase ID token for the Community REST calls; answers through SaturnCom.tok (empty when signed out). */
+        @JavascriptInterface
+        public void token() {
+            FirebaseAuth a = auth();
+            FirebaseUser u = a == null ? null : a.getCurrentUser();
+            if (u == null) { tok(""); return; }
+            u.getIdToken(false).addOnCompleteListener(t -> tok(t.isSuccessful() && t.getResult() != null && t.getResult().getToken() != null ? t.getResult().getToken() : ""));
+        }
+
+        @JavascriptInterface
         public void signIn() { runOnUiThread(MainActivity.this::startSignIn); }
 
         @JavascriptInterface
@@ -183,6 +214,11 @@ public class MainActivity extends Activity {
     /** Sends a result back to sync.js (SaturnSync.cb). */
     private void cb(String type, String data) {
         final String js = "window.SaturnSync&&SaturnSync.cb(" + JSONObject.quote(type) + "," + JSONObject.quote(data == null ? "" : data) + ")";
+        web.post(() -> web.evaluateJavascript(js, null));
+    }
+
+    private void tok(String t) {
+        final String js = "window.SaturnCom&&SaturnCom.tok(" + JSONObject.quote(t) + ")";
         web.post(() -> web.evaluateJavascript(js, null));
     }
 
@@ -294,10 +330,31 @@ public class MainActivity extends Activity {
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                 return loader.shouldInterceptRequest(r.getUrl());
             }
+
+            // links in Community messages open in the browser, never inside the app
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                Uri u = r.getUrl();
+                if ("appassets.androidplatform.net".equals(u.getHost())) return false;
+                try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception e) { }
+                return true;
+            }
         });
         web.setWebChromeClient(new WebChromeClient() {
             @Override
-            public void onPermissionRequest(PermissionRequest r) { r.deny(); }
+            public void onPermissionRequest(PermissionRequest r) {
+                // only the microphone (Community voice clips), only for the app's own pages
+                boolean mic = false;
+                for (String p : r.getResources()) if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(p)) mic = true;
+                if (!mic || !"appassets.androidplatform.net".equals(r.getOrigin().getHost())) { r.deny(); return; }
+                if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                    r.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+                } else {
+                    if (pendingPerm != null) pendingPerm.deny();
+                    pendingPerm = r;
+                    requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 7);
+                }
+            }
 
             // window.prompt / confirm / alert do nothing in a bare WebView, so show real dialogs (used by Rename session)
             @Override
@@ -346,7 +403,7 @@ public class MainActivity extends Activity {
                 i.setType("*/*");
                 i.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"image/*", "video/*"});
                 try {
-                    startActivityForResult(Intent.createChooser(i, "Choose background"), PICK);
+                    startActivityForResult(Intent.createChooser(i, "Choose file"), PICK);
                 } catch (Exception e) {
                     picker = null;
                     return false;
@@ -367,6 +424,16 @@ public class MainActivity extends Activity {
             if (res == RESULT_OK && data != null) r = WebChromeClient.FileChooserParams.parseResult(res, data);
             picker.onReceiveValue(r);
             picker = null;
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(code, perms, res);
+        if (code == 7 && pendingPerm != null) {
+            if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) pendingPerm.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+            else pendingPerm.deny();
+            pendingPerm = null;
         }
     }
 

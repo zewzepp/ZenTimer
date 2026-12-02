@@ -1,0 +1,67 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function validMsg() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['u', 'n', 't', 'k', 'x', 'm', 'pz', 'tm', 'sc'])
+        && d.u == request.auth.uid
+        && d.t == request.time
+        && d.k in ['text', 'solve', 'img', 'vid', 'aud']
+        && d.n is string && d.n.size() <= 40
+        && (!('x' in d) || (d.x is string && d.x.size() <= 1000))
+        && (!('sc' in d) || (d.sc is string && d.sc.size() <= 400))
+        && (!('m' in d) || (d.m is string && d.m.matches('https://firebasestorage.googleapis.com/.*')));
+    }
+    function friends(p) {
+      let f = get(/databases/$(database)/documents/friendships/$(p)).data;
+      return f.s == 'ok' && request.auth.uid in f.m;
+    }
+
+    // cloud sync of solves (private)
+    match /users/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // public profile: name, friend code, last seen
+    match /profiles/{uid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['n', 'code', 'seen'])
+        && request.resource.data.n.size() <= 40;
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['n', 'code', 'seen'])
+        && request.resource.data.code == resource.data.code
+        && request.resource.data.n.size() <= 40;
+    }
+
+    // friend requests: id is the two uids sorted and joined with _
+    match /friendships/{p} {
+      allow read: if signedIn() && request.auth.uid in resource.data.m;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['m', 'from', 's'])
+        && request.resource.data.m.size() == 2
+        && p == request.resource.data.m[0] + '_' + request.resource.data.m[1]
+        && request.resource.data.from == request.auth.uid
+        && request.auth.uid in request.resource.data.m
+        && request.resource.data.s == 'pending';
+      allow update: if signedIn() && request.auth.uid in resource.data.m
+        && resource.data.from != request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['s'])
+        && request.resource.data.s == 'ok';
+      allow delete: if signedIn() && request.auth.uid in resource.data.m;
+    }
+
+    match /rooms/community/msgs/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && validMsg();
+      allow delete: if signedIn() && resource.data.u == request.auth.uid;
+    }
+
+    match /chats/{p}/msgs/{id} {
+      allow read: if signedIn() && friends(p);
+      allow create: if signedIn() && friends(p) && validMsg();
+      allow delete: if signedIn() && resource.data.u == request.auth.uid;
+    }
+  }
+}
