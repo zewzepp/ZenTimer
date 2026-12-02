@@ -65,9 +65,9 @@ function stats(){const a=ses().t,v=a.map(val).filter(isFinite),mean=v.length?v.r
  sd=v.length?Math.sqrt(v.reduce((s,x)=>s+(x-mean)**2,0)/v.length):null,c=(k,x)=>`<div><small>${k}</small><b>${x}</b></div>`;
  $('xL').innerHTML=c('Best',fmt(best))+c('Mean',fmt(mean))+c('Deviation',fmt(sd))+c('Count',a.length);
  $('xAo').innerHTML=[5,12,50,100,1000].map(n=>`<div><small>Ao${n}</small><b>${fmt(ao(a,n))}</b></div>`).join('');
- // times solved: the oldest of the last five sits at the bottom, new solves stack on top; times in the same sub-N as the latest solve are lit
- const r=a.slice(-5),lv=r.length?val(r[r.length-1]):Infinity,sb=isFinite(lv)?sub(lv):0;
- $('xRec').innerHTML=r.length?'<div class="rl">'+r.map((x,i)=>{const y=val(x);return`<span${isFinite(y)&&sub(y)==sb?' class="hl"':''}>${lab(x)}</span>`}).join('')+'</div><em>'+(sb?'Sub '+sb:'Times solved')+'</em>':'<em>Times solved</em>'}
+ // times solved: the oldest of the last five sits at the bottom, new solves stack on top; the label is the sub-N of the average of every solve of this puzzle (all sessions); recent times in that same sub-N are lit
+ const r=a.slice(-5),al=D.S.filter(s=>s.p==ses().p).flatMap(s=>s.t).map(val).filter(isFinite),sb=al.length?sub(al.reduce((x,y)=>x+y)/al.length):0;
+ $('xRec').innerHTML=r.length?'<div class="rl">'+r.map((x,i)=>{const y=val(x);return`<span${isFinite(y)&&sub(y)==sb?' class="hl"':''}>${lab(x)}</span>`}).join('')+'</div><em>'+(sb?'Sub '+sb+' avg':'Times solved')+'</em>':'<em>Times solved</em>'}
 // timer
 const cls=c=>{$('xTime').className=c;V.dataset.c=c};
 /* time display auto-fits: 59.999 -> 1:14.679 -> 1:02:14.679 never overflows */
