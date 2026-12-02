@@ -14,6 +14,9 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.CancellationSignal;
+import android.os.Handler;
+import android.os.Looper;
 import android.speech.tts.TextToSpeech;
 import android.view.View;
 import android.view.WindowManager;
@@ -30,7 +33,33 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import androidx.credentials.Credential;
+import androidx.credentials.CredentialManager;
+import androidx.credentials.CredentialManagerCallback;
+import androidx.credentials.CustomCredential;
+import androidx.credentials.GetCredentialRequest;
+import androidx.credentials.GetCredentialResponse;
+import androidx.credentials.exceptions.GetCredentialException;
 import androidx.webkit.WebViewAssetLoader;
+
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.auth.GoogleAuthProvider;
+import com.google.firebase.firestore.Blob;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
+
+import org.json.JSONObject;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.zip.GZIPInputStream;
+import java.util.zip.GZIPOutputStream;
 
 import java.util.Locale;
 
@@ -90,6 +119,123 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** Exposed to the web app as window.SaturnCloud: Google sign-in and one cloud copy of the solves (Firestore users/{uid}). */
+    public class Cloud {
+        @JavascriptInterface
+        public boolean ready() { return auth() != null; }
+
+        @JavascriptInterface
+        public String user() {
+            FirebaseAuth a = auth();
+            FirebaseUser u = a == null ? null : a.getCurrentUser();
+            return u == null || u.getEmail() == null ? "" : u.getEmail();
+        }
+
+        @JavascriptInterface
+        public void signIn() { runOnUiThread(MainActivity.this::startSignIn); }
+
+        @JavascriptInterface
+        public void signOut() {
+            FirebaseAuth a = auth();
+            if (a != null) a.signOut();
+            cb("out", "");
+        }
+
+        @JavascriptInterface
+        public void pull() {
+            FirebaseUser u = auth() == null ? null : auth().getCurrentUser();
+            if (u == null) { cb("err", "Not signed in."); return; }
+            FirebaseFirestore.getInstance().collection("users").document(u.getUid()).get().addOnCompleteListener(t -> {
+                if (!t.isSuccessful()) { cb("err", "Couldn't reach the cloud: " + t.getException().getMessage()); return; }
+                try {
+                    DocumentSnapshot d = t.getResult();
+                    Blob b = d.exists() ? d.getBlob("data") : null;
+                    cb("pulled", b == null ? "" : gunzip(b.toBytes()));
+                } catch (IOException e) {
+                    cb("err", "Cloud data is unreadable.");
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void push(String json) {
+            FirebaseUser u = auth() == null ? null : auth().getCurrentUser();
+            if (u == null) { cb("err", "Not signed in."); return; }
+            try {
+                byte[] z = gzip(json);
+                if (z.length > 900_000) { cb("err", "Too much data to sync."); return; }
+                Map<String, Object> m = new HashMap<>();
+                m.put("data", Blob.fromBytes(z));
+                m.put("ts", System.currentTimeMillis());
+                FirebaseFirestore.getInstance().collection("users").document(u.getUid()).set(m).addOnCompleteListener(t -> {
+                    if (t.isSuccessful()) cb("pushed", ""); else cb("err", "Upload failed: " + t.getException().getMessage());
+                });
+            } catch (IOException e) {
+                cb("err", "Couldn't prepare the data.");
+            }
+        }
+    }
+
+    private FirebaseAuth auth() {
+        try { return FirebaseAuth.getInstance(); } catch (Throwable t) { return null; }
+    }
+
+    /** Sends a result back to sync.js (SaturnSync.cb). */
+    private void cb(String type, String data) {
+        final String js = "window.SaturnSync&&SaturnSync.cb(" + JSONObject.quote(type) + "," + JSONObject.quote(data == null ? "" : data) + ")";
+        web.post(() -> web.evaluateJavascript(js, null));
+    }
+
+    private static byte[] gzip(String s) throws IOException {
+        ByteArrayOutputStream o = new ByteArrayOutputStream();
+        try (GZIPOutputStream g = new GZIPOutputStream(o)) { g.write(s.getBytes("UTF-8")); }
+        return o.toByteArray();
+    }
+
+    private static String gunzip(byte[] b) throws IOException {
+        try (GZIPInputStream g = new GZIPInputStream(new ByteArrayInputStream(b)); ByteArrayOutputStream o = new ByteArrayOutputStream()) {
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = g.read(buf)) > 0) o.write(buf, 0, n);
+            return o.toString("UTF-8");
+        }
+    }
+
+    private void startSignIn() {
+        // default_web_client_id is generated from google-services.json; looked up by name so the app still builds without that file
+        int id = getResources().getIdentifier("default_web_client_id", "string", getPackageName());
+        if (id == 0 || auth() == null) { cb("err", "Sync isn't set up in this build."); return; }
+        GetCredentialRequest req = new GetCredentialRequest.Builder()
+                .addCredentialOption(new GetGoogleIdOption.Builder()
+                        .setFilterByAuthorizedAccounts(false)
+                        .setServerClientId(getString(id))
+                        .build())
+                .build();
+        CredentialManager.create(this).getCredentialAsync(this, req, new CancellationSignal(),
+                r -> new Handler(Looper.getMainLooper()).post(r),
+                new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
+                    @Override
+                    public void onResult(GetCredentialResponse res) {
+                        Credential c = res.getCredential();
+                        try {
+                            if (!(c instanceof CustomCredential) || !GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(c.getType())) {
+                                cb("err", "Unsupported sign-in type.");
+                                return;
+                            }
+                            String token = GoogleIdTokenCredential.createFrom(((CustomCredential) c).getData()).getIdToken();
+                            auth().signInWithCredential(GoogleAuthProvider.getCredential(token, null)).addOnCompleteListener(t -> {
+                                if (t.isSuccessful()) cb("in", ""); else cb("err", "Sign-in failed: " + t.getException().getMessage());
+                            });
+                        } catch (Exception e) {
+                            cb("err", "Sign-in failed: " + e.getMessage());
+                        }
+                    }
+
+                    @Override
+                    public void onError(GetCredentialException e) { cb("err", "Sign-in cancelled or failed."); }
+                });
+    }
+
     /** Exposed to the web app as window.AndroidTTS (inspection voice alert) */
     public class Voice {
         @JavascriptInterface
@@ -144,6 +290,7 @@ public class MainActivity extends Activity {
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.addJavascriptInterface(new Native(), "SaturnNative");
         web.addJavascriptInterface(new Voice(), "AndroidTTS");
+        web.addJavascriptInterface(new Cloud(), "SaturnCloud");
 
         web.setWebViewClient(new WebViewClient() {
             @Override

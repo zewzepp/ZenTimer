@@ -586,8 +586,6 @@ button{min-width:0;transition:background-color .18s ease,color .18s ease,box-sha
 .big .chv2{color:var(--mut)}
 .hero-st span{background:var(--surf2);color:var(--ink);border:1px solid var(--line)}
 .hero-st span.n{background:transparent;color:var(--mut)}
-.big.soon{opacity:.62;border-style:dashed;cursor:default;box-shadow:none}
-.big.soon:active{transform:none}
 .xp,.dc,.xsp{background:var(--sheet);border:1px solid var(--line);box-shadow:var(--hl),var(--drop);-webkit-backdrop-filter:var(--bf);backdrop-filter:var(--bf)}
 .xp{border-bottom:0}
 .sr,.rw,.si.on,.ni input,.chips button,.al-q,.al-fc button,.al-c,.al-cp,.tile,.hero-st span{border:1px solid var(--line)}
@@ -673,7 +671,7 @@ html{--sx:0px;--sy:0px;--sr:0deg;--ss:1;--so:.8}
 body[data-v=timer]{--so:.7}
 @media (pointer:coarse) and (hover:none){body[data-v=timer][data-two="1"] #sat{--sr:90deg}}
 html.sk-run body[data-v=timer]{--so:.35}
-body:is([data-v=algs],[data-v=pll],[data-v=ctrain]){--so:.45}
+body:is([data-v=algs],[data-v=pll],[data-v=ctrain],[data-v=ach]){--so:.45}
 html.boot{--ss:.88;--sy:-5vh;--so:0}
 html.boot.sat-in{--so:1}
 /* hand-off: title leaves, Saturn glides home, then header and tiles rise one after another */
@@ -690,6 +688,22 @@ html.boot #vhome{opacity:0;transform:translateY(12px);pointer-events:none}
 #vhome{transition:opacity .5s var(--e) .1s,transform .5s var(--e) .1s}
 /* tiles sit on a solid glass layer so text never fights the rings; light mode turns Saturn into a navy watermark */
 .big:not(.soon){background-color:var(--surf)}
-.big.soon{background-color:color-mix(in srgb,var(--surf) 70%,transparent)}
 html.light #sat{opacity:calc(var(--so) * .36)}
 
+
+.ach-g{font:600 .95rem var(--display);color:var(--mut);margin:18px 4px 8px}
+.ach{display:flex;align-items:center;gap:12px;background:var(--surf);border-radius:var(--rad2);padding:14px;margin-bottom:8px;opacity:.62}
+.ach.on{opacity:1}
+.ach>i{width:28px;height:28px;flex:none;border-radius:50%;border:3px solid var(--mut);display:grid;place-items:center;font:700 .9rem/1 var(--ui);font-style:normal}
+.ach.on>i{border-color:var(--gd);background:var(--gd);color:var(--on)}
+.ach>div{flex:1;min-width:0}
+.ach b{display:block;font:600 1rem/1.2 var(--display)}
+.ach em{margin-left:8px;font:700 .7rem var(--ui);font-style:normal;padding:2px 7px;border-radius:99px;background:var(--gd);color:var(--on)}
+.ach small{display:block;color:var(--mut);font-size:.8rem;font-weight:600;margin-top:3px}
+.ach .bar{display:block;height:5px;border-radius:3px;background:var(--surf2);margin-top:8px;overflow:hidden}
+.ach .bar s{display:block;height:100%;background:var(--gd)}
+.ach .v{flex:none;font:600 .78rem var(--mono);color:var(--mut);text-align:right}
+#achAcc .ct-card b{font:600 1rem var(--display)}
+.ach-btn{font:700 .95rem var(--ui);color:var(--ink);background:var(--surf2);border:0;border-radius:var(--rad);padding:12px 16px;margin:12px 8px 0 0;cursor:pointer;box-shadow:0 3px 0 var(--edge)}
+.ach-btn:active{transform:translateY(3px);box-shadow:none}
+.ach-btn.p{background:var(--gd);color:var(--on)}

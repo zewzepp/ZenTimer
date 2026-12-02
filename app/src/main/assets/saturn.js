@@ -239,7 +239,7 @@ document.addEventListener('visibilitychange',()=>{RT.classList.toggle('bgd',docu
 new MutationObserver(calmT).observe($('vhome'),{attributes:true,attributeFilter:['class']});
 HM.addEventListener('pointerdown',calmT,{passive:true});
 autoPerf();calmT();
-window.Saturn={ask};
+window.Saturn={ask,flush,apply(S,c){if(st!='idle')return false;D.S=S;D.c=Math.min(c,S.length-1);sel.clear();ex=-1;shown=false;flush();render();opts();homeStats();return true}};
 setTimeout(()=>(window.requestIdleCallback||setTimeout)(warm),7500);
 setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>{try{SaturnC.init()}catch(e){}}),4200);
 lay();opts();gen();render();
