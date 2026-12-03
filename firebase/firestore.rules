@@ -52,10 +52,67 @@ service cloud.firestore {
       allow delete: if signedIn() && request.auth.uid in resource.data.m;
     }
 
-    match /rooms/community/msgs/{id} {
-      allow read: if signedIn();
-      allow create: if signedIn() && validMsg();
-      allow delete: if signedIn() && resource.data.u == request.auth.uid;
+    function grp(g) { return get(/databases/$(database)/documents/groups/$(g)).data; }
+
+    // groups: public ones are listed for everyone, private ones only for members
+    match /groups/{g} {
+      allow read: if signedIn()
+        && (resource.data.v == 'public' || request.auth.uid in resource.data.mem);
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['n', 'v', 'own', 'ad', 'mem', 'code'])
+        && request.resource.data.n is string
+        && request.resource.data.n.size() > 0 && request.resource.data.n.size() <= 40
+        && request.resource.data.v in ['public', 'private']
+        && request.resource.data.own == request.auth.uid
+        && request.resource.data.ad == [request.auth.uid]
+        && request.resource.data.mem == [request.auth.uid]
+        && (request.resource.data.v == 'public' || request.resource.data.code is string);
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mem'])
+        && request.resource.data.mem.size() <= 200
+        && (
+          // admin accepts someone
+          request.auth.uid in resource.data.ad
+          // anyone joins a public group
+          || (resource.data.v == 'public'
+              && request.resource.data.mem.hasAll(resource.data.mem)
+              && request.resource.data.mem.size() == resource.data.mem.size() + 1
+              && request.auth.uid in request.resource.data.mem)
+          // a member leaves (admins delete the group instead)
+          || (request.auth.uid in resource.data.mem
+              && !(request.auth.uid in resource.data.ad)
+              && request.resource.data.mem.size() == resource.data.mem.size() - 1
+              && !(request.auth.uid in request.resource.data.mem))
+        );
+      allow delete: if signedIn() && resource.data.own == request.auth.uid;
+
+      // join requests (private groups): the asker creates, the admin accepts or rejects
+      match /reqs/{u} {
+        allow create: if signedIn() && request.auth.uid == u
+          && request.resource.data.keys().hasOnly(['u', 'n'])
+          && request.resource.data.u == u
+          && request.resource.data.n is string && request.resource.data.n.size() <= 40
+          && grp(g).v == 'private'
+          && !(u in grp(g).mem);
+        allow read: if signedIn() && (request.auth.uid == u || request.auth.uid in grp(g).ad);
+        allow delete: if signedIn() && (request.auth.uid == u || request.auth.uid in grp(g).ad);
+      }
+
+      match /msgs/{id} {
+        allow read: if signedIn() && request.auth.uid in grp(g).mem;
+        allow create: if signedIn() && request.auth.uid in grp(g).mem && validMsg();
+        allow delete: if signedIn()
+          && (resource.data.u == request.auth.uid || request.auth.uid in grp(g).ad);
+      }
+    }
+
+    // private group codes: look up one by code, never list them
+    match /gcodes/{c} {
+      allow get: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['g', 'n'])
+        && grp(request.resource.data.g).own == request.auth.uid;
+      allow delete: if signedIn() && grp(resource.data.g).own == request.auth.uid;
     }
 
     match /chats/{p}/msgs/{id} {

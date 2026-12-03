@@ -8,6 +8,8 @@ ZenTimer is a speedcubing timer and practice app for Android and the web. Time s
 - **Cross Trainer:** Practice white-cross solutions at levels from 1 to 8 moves.
 - **PLL Recognition:** Quiz all 21 PLL cases or choose specific cases and cross colors. Track your score, streak, and average time.
 - **Algorithm library:** Browse F2L, Advanced F2L, OLL, PLL, VLS, and ZBLL cases with algorithm and cube previews.
+- **Community (Android):** chat with online friends, public and private group chats (share solves and scrambles, send photos, videos and voice clips), long-press to remove a message for you or for everyone, and a username you can change any time. Private groups are hidden from the join list; their admin accepts or rejects join requests.
+- **Automatic sync:** after Google sign-in, solves sync in the background. There is no manual sync button.
 - **Personalization:** Dark and light themes, custom image or video backgrounds, and sound settings.
 
 ## Community setup (one time)

@@ -24,11 +24,10 @@ function render(){
  const u=N.ready()?N.user():null;
  if(!N.ready())e.innerHTML='<div class="ct-card"><b>Cloud sync</b><small>Sync isn\u2019t set up in this build.</small></div>';
  else if(!u)e.innerHTML='<div class="ct-card"><b>Sync across devices</b><small>Sign in with Google to back up your solves.</small><button class="com-btn p" id="accIn">Sign in with Google</button>'+(msg?'<small>'+msg+'</small>':'')+'</div>';
- else{const t=+LS.getItem(TK);e.innerHTML='<div class="ct-card"><b>'+u.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';')+'</b><small>'+(msg||(t?'Last synced '+new Date(t).toLocaleString():'Not synced yet'))+'</small><button class="com-btn p" id="accSync">Sync now</button><button class="com-btn" id="accOut">Sign out</button></div>'}
- const i=$('accIn'),s=$('accSync'),o=$('accOut');
+ else{const t=+LS.getItem(TK);e.innerHTML='<div class="ct-card"><b>'+u.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';')+'</b><small>'+(msg||(t?'Synced automatically \u00b7 last '+new Date(t).toLocaleString():'Syncing automatically'))+'</small><button class="com-btn" id="accOut">Sign out</button></div>'}
+ const i=$('accIn'),o=$('accOut');
  if(i)i.onclick=()=>{msg='';N.signIn()};
- if(s)s.onclick=()=>sync(1);
- if(o)o.onclick=()=>N.signOut();
+  if(o)o.onclick=()=>N.signOut();
 }
 function sync(force){
  if(busy||!N.ready()||!N.user())return;
@@ -39,7 +38,7 @@ function pulled(data){
  try{
   Saturn.flush();
   const Ld=rd('saturn')||{S:[],c:0},R=data?JSON.parse(data):{S:[]},M=merge(Ld,R);
-  if(JSON.stringify(M.S)!=JSON.stringify(Ld.S)&&!Saturn.apply(M.S,M.c)){busy=0;msg='Finish your solve, then sync again.';render();return}
+  if(JSON.stringify(M.S)!=JSON.stringify(Ld.S)&&!Saturn.apply(M.S,M.c)){busy=0;msg='Finish your solve; syncing again shortly.';render();setTimeout(()=>sync(1),15e3);return}
   const out=JSON.stringify({S:M.S});
   LS.setItem(BK,JSON.stringify([...M.keep]));
   if(out!=data)N.push(out);else done()
@@ -56,6 +55,8 @@ window.SaturnSync={
   else{busy=0;msg=d||'Something went wrong.';render()}
  }
 };
-document.addEventListener('visibilitychange',()=>{if(document.hidden)sync(0)});
+document.addEventListener('visibilitychange',()=>sync(document.hidden?0:1));
+window.addEventListener('online',()=>sync(1));
+setInterval(()=>{if(!document.hidden)sync(0)},9e4);
 setTimeout(()=>sync(0),2500);
 })();
