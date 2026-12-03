@@ -138,9 +138,9 @@ function toast(t){const e=$('cmErr');if(!e)return;e.textContent=t;clearTimeout(e
 async function post(m){
  const c=cur;if(!c)return;
  try{
-  await fs(':commit',{m:'POST',b:{writes:[{update:{name:RN+'/'+c.parent+'/msgs/'+Math.random().toString(36).slice(2,12)+Date.now().toString(36),fields:F({...m,u:me.uid,n:me.name})},updateTransforms:[{fieldPath:'t',setToServerRequestTime:'REQUEST_TIME'}]}]}});
-  await pollMsgs()
- }catch(e){toast(e.message)}
+  await fs(':commit',{m:'POST',b:{writes:[{update:{name:RN+'/'+c.parent+'/msgs/'+Math.random().toString(36).slice(2,12)+Date.now().toString(36),fields:F({...m,u:me.uid,n:me.name})},updateTransforms:[{fieldPath:'t',setToServerValue:'REQUEST_TIME'}]}]}});
+  await pollMsgs();return true
+ }catch(e){toast(e.message);return false}
 }
 
 /* ---------- media, voice, solves ---------- */
@@ -158,8 +158,7 @@ async function sendFile(f){
  toast('Sending\u2026');
  try{
   const u=await upload(b);
-  await post({k:img?'img':vid?'vid':'aud',m:u});
-  if($('cmErr'))$('cmErr').textContent=''
+  if(await post({k:img?'img':vid?'vid':'aud',m:u})&&$('cmErr'))$('cmErr').textContent=''
  }catch(e){toast(e.message)}
 }
 const fmt2=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
