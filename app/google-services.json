@@ -1,41 +1,41 @@
 {
   "project_info": {
-    "project_number": "135359216243",
-    "project_id": "saturntimer",
-    "storage_bucket": "saturntimer.firebasestorage.app"
+    "project_number": "1015176693865",
+    "project_id": "zentimerr",
+    "storage_bucket": "zentimerr.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:135359216243:android:82cfc7eb978999c09f0806",
+        "mobilesdk_app_id": "1:1015176693865:android:18245f9d4e0ce3d981baf8",
         "android_client_info": {
-          "package_name": "com.zewzepp.saturntimer"
+          "package_name": "com.zewzepp.zentimer"
         }
       },
       "oauth_client": [
         {
-          "client_id": "135359216243-7oue9so0emjvvs7oje3ouphj4ihgrojh.apps.googleusercontent.com",
+          "client_id": "1015176693865-0e7p066l2hmipo0kimhi9eiltmqi78t0.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
-            "package_name": "com.zewzepp.saturntimer",
+            "package_name": "com.zewzepp.zentimer",
             "certificate_hash": "4fb6d11110c7160fed092e37779862f72f24854c"
           }
         },
         {
-          "client_id": "135359216243-bui0ij65aefqtgk4areb4el4git6ssq9.apps.googleusercontent.com",
+          "client_id": "1015176693865-n54kklcrdpak9531oknu83k08am7nkjj.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyBi_h9R_A68Fx7smGerf1x1qAZVmkjNrwM"
+          "current_key": "AIzaSyCbbK3fVCjIdAWH2lqbwdMt6G6su2FSTac"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "135359216243-bui0ij65aefqtgk4areb4el4git6ssq9.apps.googleusercontent.com",
+              "client_id": "1015176693865-n54kklcrdpak9531oknu83k08am7nkjj.apps.googleusercontent.com",
               "client_type": 3
             }
           ]

@@ -1,4 +1,4 @@
-/* Saturn Timer · PLL Recognition: a 3D cube you can spin, and the 21 PLL names to choose from. */
+/* ZenTimer · PLL Recognition: a 3D cube you can spin, and the 21 PLL names to choose from. */
 (()=>{
 const $=i=>document.getElementById(i),C=window.PLLC;if(!C||!$('vpll'))return;
 const P=n=>{try{SFX.play(n)}catch(e){}},RM=matchMedia('(prefers-reduced-motion: reduce)').matches;

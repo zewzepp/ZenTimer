@@ -1,4 +1,4 @@
-/* Saturn Timer sound, all synthesised (no sample files).
+/* ZenTimer sound, all synthesised (no sample files).
    Palette: glass and orbit. Every sound is a stack of thin layers a few ms apart:
      tick  (4 ms noise burst, 3-7 kHz)        the click
      glass (three inharmonic sine partials)    the body, pitched like a struck bell
@@ -90,7 +90,7 @@ const FX={
   cat:t=>{const h=hit('cat');tick(h,t,.3,3800);glass(h,t+jt(),st(-5),.28,.42);sub(h,t+.004,100,.18,.4);air(h,t,.22,600,3600,.1)},
   correct:t=>{const h=hit('correct');tick(h,t,.2);glass(h,t+jt(),st(2),.16,.38);glass(h,t+.07+jt(),st(9),.3,.4)},
   wrong:t=>{const h=hit('wrong');tick(h,t,.15,2400);glass(h,t+jt(),st(-8),.3,.34);glass(h,t+.01+jt(),st(-7),.3,.26);sub(h,t,70,.22,.3)},
-  /* startup: Saturn rises out of the void, the rings shimmer in, the name settles */
+  /* startup: a calm tone accompanies the ZenTimer mark */
   intro:t=>{
     introG=ac.createGain();introG.gain.value=1;introG.connect(out);const keepD=dest,keepS=send;dest=introG;send=mkSend(introG);
     const h=hit('intro');

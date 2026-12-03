@@ -1,5 +1,5 @@
 /* =========================================================================
-   Saturn Timer design system — glassmorphism
+   ZenTimer design system — glassmorphism
    Black / dark blue / gray / white on blurred colour blobs; light mode maps them to gray / cerulean / white.
    Panels are frosted glass: translucent fill + 1px border + backdrop blur (only on big panels).
    ========================================================================= */
@@ -8,12 +8,12 @@
 
 :root{
   color-scheme:dark;
-  --bg:#05070D;--surf:rgba(8,11,18,.62);--surf2:rgba(24,31,46,.78);--edge:transparent;--line:rgba(255,255,255,.19);--line2:rgba(255,255,255,.3);
+  --bg:#070A11;--surf:rgba(8,11,18,.62);--surf2:rgba(24,31,46,.78);--edge:transparent;--line:rgba(255,255,255,.19);--line2:rgba(255,255,255,.3);
   --ink:#FFFFFF;--mut:#B8C2D2;--on:#0B1220;
-  --w:#F2F5F9;--y:#B4CAEA;--r:#E5646E;--o:#8FB0E0;--g:#4FC38A;--b:#7396CC;--s:#9AAAC2;--acc3:#E6D29B;--lb:#9CC8F0;--gd:#E6D29B;
+  --w:#F2F5F9;--y:#A8EBCF;--r:#E5646E;--o:#8FB0E0;--g:#4FC38A;--b:#7396CC;--s:#9AAAC2;--acc3:#A8EBCF;--lb:#91BDF1;--gd:#A8EBCF;
   --ok:var(--g);--bad:var(--r);--warn:var(--y);--acc:var(--w);--acc2:var(--mut);
   --card:var(--surf);--card2:var(--surf2);--st:var(--bg);--sh:none;
-  --mk-on:#F2F5F9;--mk-off:#44506A;--hi:#E6D29B;--hi-on:#0B1220;--hie:#A88F52;
+  --mk-on:#F2F5F9;--mk-off:#44506A;--hi:#A8EBCF;--hi-on:#0B1220;--hie:#5C9D83;
   --sheet:rgba(8,11,18,.82);--cell:#0B1220;--hl:inset 0 1px 0 rgba(255,255,255,.16);--drop:0 12px 34px rgba(0,0,0,.32);
   --blob1:rgba(22,64,150,.62);--blob2:rgba(12,40,104,.78);--blob3:rgba(120,132,152,.32);
   --bf:saturate(145%) blur(18px);--bfs:saturate(135%) blur(12px);
@@ -27,7 +27,7 @@
 html.light{
   color-scheme:light;
   --bg:#EEF1F6;--surf:rgba(255,255,255,.62);--surf2:rgba(255,255,255,.78);--edge:transparent;--line:rgba(75,85,99,.25);--line2:rgba(75,85,99,.42);
-  --ink:#1F2937;--mut:#4B5563;--mk-on:#1F2937;--mk-off:#C0CADA;--hi:#1B2C63;--hi-on:#FFFFFF;--hie:#0E1738;--acc3:#8A6A1F;--lb:#1B2C63;--gd:#8A6A1F;
+  --ink:#1F2937;--mut:#4B5563;--mk-on:#1F2937;--mk-off:#C0CADA;--y:#286B57;--hi:#286B57;--hi-on:#FFFFFF;--hie:#174D3E;--acc3:#286B57;--lb:#4A729E;--gd:#286B57;
   --sheet:rgba(244,249,254,.8);--cell:#E8F0F8;--hl:inset 0 1px 0 rgba(255,255,255,.9);--drop:0 12px 34px rgba(60,90,130,.16);
   --blob1:rgba(30,150,230,.42);--blob2:rgba(90,185,240,.45);--blob3:rgba(255,255,255,.95);
 }
@@ -77,8 +77,11 @@ body[data-dir=back] .view.on{animation-name:vInB}
    ========================================================================= */
 .hm{height:100%;max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 16px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;overscroll-behavior:contain;text-align:left}
 .hm-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;padding:2px 0 6px}
-.hm-brand{display:flex;align-items:center;gap:0;min-width:0}
-.hm-name{font:600 1.55rem/1 var(--display);letter-spacing:-.01em}
+.hm-brand{display:flex;align-items:center;gap:10px;min-width:0}
+.hm-mark{width:30px;height:30px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(145deg,#142a2a,#101724);box-shadow:inset 0 0 0 1px rgba(172,239,213,.2);flex:none}
+.hm-mark svg{width:20px;height:20px;overflow:visible}
+.hm-mark path{fill:none;stroke:#A8EBCF;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.hm-name{font:600 1.55rem/1 var(--display);letter-spacing:-.025em}
 .hm-snd{width:44px;height:44px;border:0;border-radius:var(--rad);background:var(--surf2);color:var(--ink);box-shadow:0 3px 0 var(--edge);display:grid;place-items:center;position:relative;overflow:hidden;cursor:pointer;
   transition:transform .18s var(--e),box-shadow .2s var(--e),background .22s ease,color .22s ease}
 .hm-snd:active{transform:translateY(3px);box-shadow:none}
@@ -128,23 +131,36 @@ html.light .bi img{filter:invert(.88) hue-rotate(180deg)!important}
 .hm.go .hm-top{animation:tileAway .2s var(--snap) both}
 
 /* =========================================================================
-   INTRO — the Saturn canvas is the show; only the name sits on top
+   INTRO — a wireframe cube folds into the ZenTimer Z
    ========================================================================= */
-#intro{position:fixed;inset:0;z-index:100;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;cursor:default;touch-action:pan-y;
-  transition:opacity .48s var(--e),transform .48s var(--e)}
-#intro.out{opacity:0;transform:scale(1.018);pointer-events:none}
+#intro{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;overflow:hidden;isolation:isolate;
+  background:radial-gradient(ellipse at 50% 42%,rgba(24,77,67,.28),transparent 38%),radial-gradient(ellipse at 50% 55%,rgba(34,48,83,.32),transparent 67%),#070a11;
+  transition:opacity .46s var(--e),transform .46s var(--e)}
+#intro::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.18;pointer-events:none;
+  background-image:linear-gradient(rgba(205,225,224,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(205,225,224,.12) 1px,transparent 1px);
+  background-size:44px 44px;mask-image:radial-gradient(ellipse at center,#000 0%,transparent 74%)}
+#intro.out{opacity:0;transform:scale(1.012);pointer-events:none}
 #intro:not(.go) *{animation-play-state:paused!important}
-.in-c{display:flex;align-items:center;justify-content:center;margin:0;position:relative}
-.in-t{position:relative;font:600 clamp(2rem,10.5vw,3.1rem)/1 var(--display);letter-spacing:-.02em;margin:0;padding:2px 4px 6px;white-space:pre}
-.in-t span{display:block;position:relative;color:transparent}
-.in-t b{position:relative;display:inline-block;font-weight:600;color:transparent}
-.in-t b.mv::after{content:attr(data-m);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:700 .46em var(--mono);color:#c9a566}
-.in-t b.on{color:var(--ink);animation:inLock .45s ease-out}
-@keyframes inLock{from{color:#ffd98a;transform:translateY(-3px)}}
-/* A short glint crosses the letters as they settle. */
-.in-t i{position:absolute;left:0;right:0;bottom:-8px;height:2px;pointer-events:none;opacity:0;animation:inLight 1s linear 2s}
-.in-t i::after{content:"";position:absolute;right:100%;margin-right:-6px;width:56px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#ffe3a6)}
-@keyframes inLight{0%{opacity:0;transform:translateX(0)}12%,85%{opacity:1}100%{opacity:0;transform:translateX(100%)}}
+.in-center{width:min(88vw,340px);display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;z-index:1}
+.in-mark{width:clamp(150px,44vw,196px);height:auto;overflow:visible;filter:drop-shadow(0 0 24px rgba(139,238,201,.16));transform-origin:center}
+.in-edge{fill:none;stroke:url(#zenStroke);stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:220;stroke-dashoffset:220}
+#intro.go .in-edge{animation:edgeDraw .68s cubic-bezier(.22,.8,.22,1) forwards}
+#intro.go .in-edge:nth-of-type(2){animation-delay:.08s}
+#intro.go .in-edge:nth-of-type(3){animation-delay:.16s}
+#intro.go .in-mark{animation:markFloat 2.8s cubic-bezier(.22,1,.36,1) both}
+#intro.is-morphing .in-mark{filter:drop-shadow(0 0 30px rgba(139,238,201,.28))}
+@keyframes edgeDraw{to{stroke-dashoffset:0}}
+@keyframes markFloat{0%{transform:translateY(8px) scale(.91) rotate(-5deg)}28%{transform:translateY(0) scale(1) rotate(0)}100%{transform:translateY(-3px) scale(1.015)}}
+.in-wordmark{display:flex;align-items:baseline;gap:.06em;margin:15px 0 0;font:600 clamp(2.3rem,10vw,3.25rem)/1 var(--display);letter-spacing:-.055em;opacity:0;transform:translateY(10px)}
+#intro.go .in-wordmark{animation:wordReveal .6s cubic-bezier(.22,1,.36,1) 1.28s forwards}
+.in-wordmark span:last-child{color:#A8EBCF}
+.in-tag{margin:12px 0 0;color:rgba(225,237,235,.66);font:700 .72rem/1 var(--mono);letter-spacing:.24em;opacity:0;transform:translateY(6px)}
+#intro.go .in-tag{animation:wordReveal .5s cubic-bezier(.22,1,.36,1) 1.55s forwards}
+@keyframes wordReveal{to{opacity:1;transform:none}}
+.in-skip{position:absolute;z-index:2;top:calc(env(safe-area-inset-top,0px) + 16px);right:18px;padding:10px 13px;border:1px solid rgba(226,239,236,.18);border-radius:999px;background:rgba(9,15,20,.4);color:rgba(232,241,238,.78);font:600 .82rem var(--ui);cursor:pointer;backdrop-filter:blur(10px)}
+.in-skip:active{transform:scale(.96)}
+.in-foot{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);color:rgba(225,237,235,.36);font:700 .6rem/1 var(--mono);letter-spacing:.19em}
+@media(prefers-reduced-motion:reduce){#intro::before{display:none}.in-edge{stroke-dasharray:none;stroke-dashoffset:0}#intro.go .in-mark,#intro.go .in-wordmark,#intro.go .in-tag{animation:none;opacity:1;transform:none}}
 /* =========================================================================
    TIMER
    ========================================================================= */
@@ -662,33 +678,21 @@ html.lite *{-webkit-backdrop-filter:none!important;backdrop-filter:none!importan
 }
 @media(prefers-contrast:more){:root{--line:rgba(255,255,255,.5)}html.light{--line:rgba(31,41,55,.6)}}
 
-/* ---------- Saturn sky ---------- */
-#sat{position:fixed;z-index:0;left:50%;top:50%;width:min(100vw,100vh);height:min(100vw,100vh);margin:calc(min(100vw,100vh)/-2) 0 0 calc(min(100vw,100vh)/-2);pointer-events:none;
-  background:url(sat/still.png) center/100% 100% no-repeat;
-  transform:translate(var(--sx),var(--sy)) rotate(var(--sr,0deg)) scale(var(--ss));opacity:var(--so);
-  transition:transform .8s var(--e),opacity .5s var(--e);will-change:transform,opacity}
-html{--sx:0px;--sy:0px;--sr:0deg;--ss:1;--so:.8}
-body[data-v=timer]{--so:.7}
-@media (pointer:coarse) and (hover:none){body[data-v=timer][data-two="1"] #sat{--sr:90deg}}
-html.sk-run body[data-v=timer]{--so:.35}
-body:is([data-v=algs],[data-v=pll],[data-v=ctrain],[data-v=com]){--so:.45}
-html.boot{--ss:.88;--sy:-5vh;--so:0}
-html.boot.sat-in{--so:1}
-/* hand-off: title leaves, Saturn glides home, then header and tiles rise one after another */
-html.enter #sat{transition:transform .9s cubic-bezier(.45,0,.2,1),opacity .9s ease}
-html.lite.enter #sat{transition-duration:.9s,.9s!important}
+/* Calm ambient color stays under every view and custom timer background. */
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse at 18% 8%,rgba(30,76,75,.16),transparent 42%),radial-gradient(ellipse at 88% 92%,rgba(40,58,94,.16),transparent 46%)}
+html.light body::before{background:radial-gradient(ellipse at 18% 8%,rgba(72,142,131,.11),transparent 42%),radial-gradient(ellipse at 88% 92%,rgba(76,106,163,.10),transparent 46%)}
+/* hand-off: the mark leaves, then the header and tiles rise in sequence */
 html.lite #intro{transition-duration:.35s!important}
 html.enter #vhome{transition:none}
 html.enter #vhome :is(.hm-top,.big){animation:homeIn .5s var(--e) calc(.28s + var(--in,0) * 60ms) backwards}
 @keyframes homeIn{from{opacity:0;transform:translateY(14px)}}
-body.hasbg[data-v=timer] #sat{opacity:0}
-@media(prefers-reduced-motion:reduce){#sat{transition:none!important}html.enter #vhome :is(.hm-top,.big){animation:none}}
-/* home waits behind the intro, then rises in once Saturn has settled */
+@media(prefers-reduced-motion:reduce){html.enter #vhome :is(.hm-top,.big){animation:none}}
+/* home waits behind the intro, then rises in once the mark settles */
 html.boot #vhome{opacity:0;transform:translateY(12px);pointer-events:none}
 #vhome{transition:opacity .5s var(--e) .1s,transform .5s var(--e) .1s}
-/* tiles sit on a solid glass layer so text never fights the rings; light mode turns Saturn into a navy watermark */
+/* tiles sit on a solid glass layer so text stays clear over custom backgrounds */
 .big:not(.soon){background-color:var(--surf)}
-html.light #sat{opacity:calc(var(--so) * .36)}
 
 
 .com-g{font:600 .95rem var(--display);color:var(--mut);margin:18px 4px 8px}

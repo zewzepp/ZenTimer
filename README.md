@@ -1,6 +1,6 @@
-# Saturn Timer
+# ZenTimer
 
-Saturn Timer is a speedcubing timer and practice app for Android and the web. Time solves, review your progress, and train with focused cubing tools. The app works offline.
+ZenTimer is a speedcubing timer and practice app for Android and the web. Time solves, review your progress, and train with focused cubing tools. The app works offline.
 
 ## Features
 
@@ -12,6 +12,6 @@ Saturn Timer is a speedcubing timer and practice app for Android and the web. Ti
 
 ## Community setup (one time)
 
-Community uses the Firebase project from `google-services.json`. In the Firebase console:
+The Android application ID is `com.zewzepp.zentimer`. Register that package in the new ZenTimer Firebase project (ID `zentimerr`) and save its config as `app/google-services.json`. Community uses that Firebase project. In the Firebase console:
 1. Build > Firestore Database > Rules: paste `firebase/firestore.rules` and publish.
 2. Build > Storage > Rules: paste `firebase/storage.rules` and publish (Storage needs the Blaze plan).

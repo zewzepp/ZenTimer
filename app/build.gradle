@@ -1,9 +1,9 @@
 plugins { id 'com.android.application' }
 android {
-    namespace 'com.zewzepp.saturntimer'
+    namespace 'com.zewzepp.zentimer'
     compileSdk 34
     defaultConfig {
-        applicationId 'com.zewzepp.saturntimer'
+        applicationId 'com.zewzepp.zentimer'
         minSdk 24
         targetSdk 34
         versionCode 4

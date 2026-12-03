@@ -9,7 +9,7 @@ let sv=0,LT=0,lim=150;const flush=()=>{clearTimeout(sv);sv=0;try{localStorage.se
 async function wake(){try{const w=D.set.keep&&document.body.dataset.v=='timer'&&!document.hidden;try{window.SaturnNative&&SaturnNative.keepOn&&SaturnNative.keepOn(!!w)}catch(_){}if(w&&!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request('screen');wl.onrelease=()=>wl=null}else if(!w&&wl)wl.release()}catch(e){}}
 function orient(){try{if(window.SaturnNative&&SaturnNative.timerOrientation)SaturnNative.timerOrientation(!!D.set.two&&document.body.dataset.v=='timer')}catch(e){}}
 const HM=$('vhome').firstElementChild,RM=matchMedia('(prefers-reduced-motion: reduce)').matches;let navBusy=0;
-/* screen changes: the new screen rises 12 px and fades in (back to home: settles from 98.5%), the old one fades out; Saturn eases to the new screen's pose in CSS */
+/* screen changes: the new screen rises 12 px and fades in while the old one fades out */
 function viewSwap(v){
  const all=[...document.querySelectorAll('.view')],prev=all.find(e=>e.classList.contains('on')),nx=document.getElementById('v'+v);
  if(!nx||prev===nx||matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('lite')){all.forEach(e=>{e.classList.remove('out');e.classList.toggle('on',e===nx)});return}
@@ -164,7 +164,7 @@ function buildS(){$('xBody').innerHTML=SP.map(s=>s.length==1?`<div class="sg">${
  '<div class="sbtn"><button class="pill" id="xCp">Copy times</button><button class="pill" id="xRn">Rename session</button><button class="pill" id="xClr">Clear session</button><button class="pill" id="xDel">Delete session</button></div>'}
 // dark/light: one GPU crossfade of the whole screen (instant where the WebView has no view transitions)
 let themed=null;
-function theme(){const d=!!D.set.dark,go=()=>{document.documentElement.classList.toggle('light',!d);const t=$('tc');if(t)t.content=d?'#05070D':'#EEF1F6';themeBtn();try{window.SaturnNative&&SaturnNative.theme&&SaturnNative.theme(d)}catch(_){}};
+function theme(){const d=!!D.set.dark,go=()=>{document.documentElement.classList.toggle('light',!d);const t=$('tc');if(t)t.content=d?'#070A11':'#EEF1F6';themeBtn();try{window.SaturnNative&&SaturnNative.theme&&SaturnNative.theme(d)}catch(_){}};
  const fade=themed!==null&&themed!==d&&document.startViewTransition&&!RM;themed=d;fade?document.startViewTransition(go):go()}
 function lay(){bgApply();theme();try{SFX.cfg({ui:D.set.ui,vol:D.set.vol})}catch(e){}V.classList.toggle('two',!!D.set.two);document.body.dataset.two=D.set.two?'1':'0';$('xScr').dataset.z=D.set.ssz;$('xBulb').classList.toggle('on',!!D.set.insp);$('xBulb').setAttribute('aria-pressed',!!D.set.insp)}
 function apply(k){save();lay();if(k=='vol')setTimeout(()=>P('pick'),0);if(k=='ui'&&D.set.ui)setTimeout(()=>P('on'),0);if(k=='keep')wake();if(k=='two'){orient();tab(0);buildS()}render()}

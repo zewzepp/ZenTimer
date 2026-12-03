@@ -1,4 +1,4 @@
-package com.zewzepp.saturntimer;
+package com.zewzepp.zentimer;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
@@ -87,7 +87,7 @@ public class MainActivity extends Activity {
         public void copy(final String text) {
             runOnUiThread(() -> {
                 ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-                if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("Saturn Timer", text));
+                if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("ZenTimer", text));
             });
         }
 
