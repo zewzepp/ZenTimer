@@ -11,7 +11,7 @@ service cloud.firestore {
         && d.n is string && d.n.size() <= 40
         && (!('x' in d) || (d.x is string && d.x.size() <= 1000))
         && (!('sc' in d) || (d.sc is string && d.sc.size() <= 400))
-        && (!('m' in d) || (d.m is string && d.m.matches('https://firebasestorage.googleapis.com/.*')));
+        && (!('m' in d) || (d.m is string && d.m.matches('https://res.cloudinary.com/.*')));
     }
     function friends(p) {
       let f = get(/databases/$(database)/documents/friendships/$(p)).data;

@@ -16,4 +16,4 @@ ZenTimer is a speedcubing timer and practice app for Android and the web. Time s
 
 The Android application ID is `com.zewzepp.zentimer`. Register that package in the new ZenTimer Firebase project (ID `zentimerr`) and save its config as `app/google-services.json`. Community uses that Firebase project. In the Firebase console:
 1. Build > Firestore Database > Rules: paste `firebase/firestore.rules` and publish.
-2. Build > Storage > Rules: paste `firebase/storage.rules` and publish (Storage needs the Blaze plan).
+2. Photos, videos and voice clips use Cloudinary's free plan (no card needed; Firebase Storage is not used). Create a free account at cloudinary.com, then Settings > Upload > Upload presets > Add preset: set Signing mode to **Unsigned**, folder `zentimer`, and save. Put the cloud name and preset name in `CLD` and `PRE` at the top of `app/src/main/assets/community.js`.

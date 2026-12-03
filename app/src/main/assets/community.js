@@ -1,15 +1,15 @@
-/* Community: groups (public/private, admin-approved), friends and private chats over the Firestore and Storage REST APIs.
+/* Community: groups (public/private, admin-approved), friends and private chats over the Firestore REST API; photos, videos and voice clips go to Cloudinary (free plan, no card).
    Android app only: it reuses the Google sign-in from sync.js and gets its ID token from SaturnCloud.token(). */
 (()=>{
 const N=window.SaturnCloud,$=i=>document.getElementById(i),LS=localStorage;
 LS.removeItem('saturn-ach');LS.removeItem('saturn-ach-new');
 const PRJ='zentimerr',RN='projects/'+PRJ+'/databases/(default)/documents',API='https://firestore.googleapis.com/v1/'+RN;
-const SB='https://firebasestorage.googleapis.com/v0/b/'+PRJ+'.firebasestorage.app/o',MAXV=30e6,MAXA=120;
+const CLD='tcaf1wig',PRE='Zen Timer',MAXV=30e6,MAXA=120; /* Cloudinary cloud name and unsigned upload preset (see README) */
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const svg=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+p+'"/></svg>';
 const IC={ph:svg('M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4'),mic:svg('M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v4'),
  sv:svg('M12 8v5l3 2M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16M9 2h6'),go:svg('M3 11l18-8-8 18-2-8z'),no:svg('M6 6l12 12M18 6L6 18'),ok:svg('M5 12l5 5 9-10')};
-const okUrl=u=>typeof u=='string'&&u.startsWith('https://firebasestorage.googleapis.com/');
+const okUrl=u=>typeof u=='string'&&u.startsWith('https://res.cloudinary.com/');
 /* Firestore value <-> plain object */
 const V=v=>typeof v=='number'?{integerValue:String(Math.round(v))}:Array.isArray(v)?{arrayValue:{values:v.map(V)}}:{stringValue:String(v)};
 const F=o=>{const f={};for(const k in o)if(o[k]!=null&&o[k]!=='')f[k]=V(o[k]);return f};
@@ -30,14 +30,12 @@ async function fs(path,o={}){
 }
 const query=(parent,q)=>fs((parent?'/'+parent:'')+':runQuery',{m:'POST',b:{structuredQuery:q}}).then(r=>r.filter(x=>x.document));
 const idOf=d=>d.name.split('/').pop();
-async function upload(blob,type){
- const t=await token(),ext={'image/jpeg':'jpg','video/mp4':'mp4','audio/webm':'webm','audio/mp4':'m4a'}[type]||type.split('/')[1],
-  name='com/'+me.uid+'/'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)+'.'+ext,B='x9'+Math.random().toString(36).slice(2),
-  body=new Blob(['--'+B+'\r\nContent-Type: application/json; charset=utf-8\r\n\r\n'+JSON.stringify({name,contentType:type})+'\r\n--'+B+'\r\nContent-Type: '+type+'\r\n\r\n',blob,'\r\n--'+B+'--']),
-  r=await fetch(SB+'?name='+encodeURIComponent(name),{method:'POST',headers:{Authorization:'Firebase '+t,'X-Goog-Upload-Protocol':'multipart','Content-Type':'multipart/related; boundary='+B},body}),
-  j=await r.json().catch(()=>({}));
- if(!r.ok){const e=new Error(j.error&&j.error.message||'Upload failed ('+r.status+')');e.code=r.status;throw e}
- return SB+'/'+encodeURIComponent(j.name)+'?alt=media&token='+String(j.downloadTokens).split(',')[0]
+async function upload(blob){
+ if(!CLD||!PRE)throw new Error('Sending media isn\u2019t set up in this build yet.');
+ const fd=new FormData();fd.append('file',blob);fd.append('upload_preset',PRE);
+ const r=await fetch('https://api.cloudinary.com/v1_1/'+encodeURIComponent(CLD)+'/auto/upload',{method:'POST',body:fd}),j=await r.json().catch(()=>({}));
+ if(!r.ok||!j.secure_url){const e=new Error(j.error&&j.error.message||'Upload failed ('+r.status+')');e.code=r.status;throw e}
+ return j.secure_url
 }
 
 /* ---------- profile and presence ---------- */
@@ -54,7 +52,7 @@ const online=u=>!!u&&Date.now()-u.seen<15e4;
 const body=()=>$('comBody');
 const note=t=>'<div class="com-sc"><div class="ct-card"><small style="margin:0">'+t+'</small></div></div>';
 function fail(e){
- body().innerHTML=note(e.code==403?'Community isn\u2019t set up on the server yet. Publish the Firestore and Storage rules from the firebase folder.':esc(e.message))+'<div class="com-sc" style="flex:none;padding-top:0"><button class="com-btn p" id="comRetry">Try again</button></div>';
+ body().innerHTML=note(e.code==403?'Community isn\u2019t set up on the server yet. Publish the Firestore rules from the firebase folder.':esc(e.message))+'<div class="com-sc" style="flex:none;padding-top:0"><button class="com-btn p" id="comRetry">Try again</button></div>';
  $('comRetry').onclick=start
 }
 function tabs(on){
@@ -159,10 +157,10 @@ async function sendFile(f){
  if(b.size>MAXV)return toast('That file is too large (max 30 MB).');
  toast('Sending\u2026');
  try{
-  const t=b.type.split(';')[0],u=await upload(b,t);
+  const u=await upload(b);
   await post({k:img?'img':vid?'vid':'aud',m:u});
   if($('cmErr'))$('cmErr').textContent=''
- }catch(e){toast(e.code==403?'Upload was refused. Check the Storage rules.':e.message)}
+ }catch(e){toast(e.message)}
 }
 const fmt2=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 async function micStart(){
