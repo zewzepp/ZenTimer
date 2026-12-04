@@ -4,13 +4,14 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function validMsg() {
       let d = request.resource.data;
-      return d.keys().hasOnly(['u', 'n', 't', 'k', 'x', 'pz', 'tm', 'sc'])
+      return d.keys().hasOnly(['u', 'n', 't', 'k', 'x', 'pz', 'tm', 'sc', 'rp'])
         && d.u == request.auth.uid
         && d.t == request.time
         && d.k in ['text', 'solve']
         && d.n is string && d.n.size() <= 40
         && (!('x' in d) || (d.x is string && d.x.size() <= 1000))
-        && (!('sc' in d) || (d.sc is string && d.sc.size() <= 400));
+        && (!('sc' in d) || (d.sc is string && d.sc.size() <= 400))
+        && (!('rp' in d) || (d.rp is string && d.rp.size() <= 140));
     }
     function friends(p) {
       let f = get(/databases/$(database)/documents/friendships/$(p)).data;
@@ -22,16 +23,30 @@ service cloud.firestore {
       allow read, write: if signedIn() && request.auth.uid == uid;
     }
 
-    // public profile: name, friend code, last seen
+    // public profile: name, lowercase name (search), user ID (NNNNNzen), last seen, photo
     match /profiles/{uid} {
       allow read: if signedIn();
       allow create: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['n', 'code', 'seen'])
-        && request.resource.data.n.size() <= 40;
+        && request.resource.data.keys().hasOnly(['n', 'nl', 'code', 'seen', 'ph'])
+        && request.resource.data.n.size() <= 40
+        && request.resource.data.code.matches('^[0-9]{5}zen$')
+        && (!('ph' in request.resource.data) || request.resource.data.ph.size() <= 30000);
       allow update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['n', 'code', 'seen'])
-        && request.resource.data.code == resource.data.code
-        && request.resource.data.n.size() <= 40;
+        && request.resource.data.keys().hasOnly(['n', 'nl', 'code', 'seen', 'ph'])
+        && request.resource.data.n.size() <= 40
+        && (!('ph' in request.resource.data) || request.resource.data.ph.size() <= 30000)
+        // the user ID is permanent, except that an old-style code is replaced once
+        && (request.resource.data.code == resource.data.code
+            || (!resource.data.code.matches('^[0-9]{5}zen$')
+                && request.resource.data.code.matches('^[0-9]{5}zen$')));
+    }
+
+    // user ID -> uid, created once and never changed (a taken ID can't be claimed again)
+    match /uids/{c} {
+      allow get: if signedIn();
+      allow create: if signedIn() && c.matches('^[0-9]{5}zen$')
+        && request.resource.data.keys().hasOnly(['u'])
+        && request.resource.data.u == request.auth.uid;
     }
 
     // friend requests: id is the two uids sorted and joined with _
@@ -58,31 +73,45 @@ service cloud.firestore {
       allow read: if signedIn()
         && (resource.data.v == 'public' || request.auth.uid in resource.data.mem);
       allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['n', 'v', 'own', 'ad', 'mem', 'code'])
+        && request.resource.data.keys().hasOnly(['n', 'v', 'own', 'ad', 'mem', 'code', 'ph'])
         && request.resource.data.n is string
         && request.resource.data.n.size() > 0 && request.resource.data.n.size() <= 40
         && request.resource.data.v in ['public', 'private']
         && request.resource.data.own == request.auth.uid
         && request.resource.data.ad == [request.auth.uid]
         && request.resource.data.mem == [request.auth.uid]
-        && (request.resource.data.v == 'public' || request.resource.data.code is string);
-      allow update: if signedIn()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mem'])
-        && request.resource.data.mem.size() <= 200
-        && (
-          // admin accepts someone
-          request.auth.uid in resource.data.ad
-          // anyone joins a public group
-          || (resource.data.v == 'public'
-              && request.resource.data.mem.hasAll(resource.data.mem)
-              && request.resource.data.mem.size() == resource.data.mem.size() + 1
-              && request.auth.uid in request.resource.data.mem)
-          // a member leaves (admins delete the group instead)
-          || (request.auth.uid in resource.data.mem
-              && !(request.auth.uid in resource.data.ad)
-              && request.resource.data.mem.size() == resource.data.mem.size() - 1
-              && !(request.auth.uid in request.resource.data.mem))
-        );
+        && (request.resource.data.v == 'public' || request.resource.data.code is string)
+        && (!('ph' in request.resource.data) || request.resource.data.ph.size() <= 30000);
+      allow update: if signedIn() && (
+        // any member renames the group or changes its photo
+        (request.auth.uid in resource.data.mem
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n', 'ph'])
+          && request.resource.data.n is string
+          && request.resource.data.n.size() > 0 && request.resource.data.n.size() <= 40
+          && (!('ph' in request.resource.data)
+              || (request.resource.data.ph is string && request.resource.data.ph.size() <= 30000)))
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mem'])
+          && request.resource.data.mem.size() <= 200
+          && (
+            // admin accepts, adds or kicks someone (admins stay)
+            (request.auth.uid in resource.data.ad
+              && request.resource.data.mem.hasAll(resource.data.ad))
+            // anyone joins a public group
+            || (resource.data.v == 'public'
+                && request.resource.data.mem.hasAll(resource.data.mem)
+                && request.resource.data.mem.size() == resource.data.mem.size() + 1
+                && request.auth.uid in request.resource.data.mem)
+            // a member adds people to a public group
+            || (resource.data.v == 'public'
+                && request.auth.uid in resource.data.mem
+                && request.resource.data.mem.hasAll(resource.data.mem))
+            // a member leaves (admins delete the group instead)
+            || (request.auth.uid in resource.data.mem
+                && !(request.auth.uid in resource.data.ad)
+                && request.resource.data.mem.size() == resource.data.mem.size() - 1
+                && !(request.auth.uid in request.resource.data.mem))
+          ))
+      );
       allow delete: if signedIn() && resource.data.own == request.auth.uid;
 
       // join requests (private groups): the asker creates, the admin accepts or rejects
@@ -100,6 +129,9 @@ service cloud.firestore {
       match /msgs/{id} {
         allow read: if signedIn() && request.auth.uid in grp(g).mem;
         allow create: if signedIn() && request.auth.uid in grp(g).mem && validMsg();
+        allow update: if signedIn() && request.auth.uid in grp(g).mem
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rx'])
+          && request.resource.data.rx.size() <= 60;
         allow delete: if signedIn()
           && (resource.data.u == request.auth.uid || request.auth.uid in grp(g).ad);
       }
@@ -117,6 +149,9 @@ service cloud.firestore {
     match /chats/{p}/msgs/{id} {
       allow read: if signedIn() && friends(p);
       allow create: if signedIn() && friends(p) && validMsg();
+      allow update: if signedIn() && friends(p)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rx'])
+        && request.resource.data.rx.size() <= 60;
       allow delete: if signedIn() && resource.data.u == request.auth.uid;
     }
   }

@@ -1,73 +1,55 @@
-/* ZenTimer intro: the cube's three faces fold into a minimal Z. */
+/* ZenTimer intro: a solid cube morphs into the Z. One rAF loop, three polygons, no filters. */
 (() => {
   const intro = document.getElementById('intro');
   if (!intro) return;
-
-  const paths = [...intro.querySelectorAll('.in-edge')];
+  const faces = [...intro.querySelectorAll('.in-f')];
   const skip = document.getElementById('introSkip');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const from = [
-    [[60, 17], [94, 37], [60, 57], [26, 37], [60, 17]],
-    [[26, 37], [26, 78], [60, 98], [60, 57]],
-    [[60, 57], [94, 37], [94, 78], [60, 98]],
-  ];
-  const to = [
-    [[26, 34], [43, 34], [60, 34], [77, 34], [94, 34]],
-    [[94, 34], [72, 51], [49, 69], [26, 86]],
-    [[26, 86], [49, 86], [72, 86], [94, 86]],
-  ];
-  let timers = [];
-  let frame = 0;
-  let finished = false;
+  // top, left, right cube faces -> top bar, bottom bar, diagonal of the Z (x,y x4)
+  const A = [[60,17,94,37,60,57,26,37],[26,37,60,57,60,98,26,78],[60,57,94,37,94,78,60,98]];
+  const B = [[24,24,96,24,96,40,24,40],[24,80,96,80,96,96,24,96],[60,40,96,40,60,80,24,80]];
+  const CA = [[157,180,242],[84,112,196],[46,68,136]];
+  const CB = [[197,211,251],[84,112,196],[142,167,238]];
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  let timers = [], frame = 0, done = false;
 
-  const pathData = points => 'M' + points.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join('L');
-  const setShape = amount => paths.forEach((path, i) => {
-    const points = from[i].map(([x, y], j) => [
-      x + (to[i][j][0] - x) * amount,
-      y + (to[i][j][1] - y) * amount,
-    ]);
-    path.setAttribute('d', pathData(points));
+  const draw = t => faces.forEach((f, i) => {
+    const e = ease(Math.min(1, Math.max(0, (t - i * .1) / .8)));
+    f.setAttribute('points', A[i].map((v, j) => (v + (B[i][j] - v) * e).toFixed(1)).join(' ').replace(/(\S+) (\S+)/g, '$1,$2'));
+    f.setAttribute('fill', 'rgb(' + CA[i].map((v, j) => Math.round(v + (CB[i][j] - v) * e)).join() + ')');
   });
 
   function morph() {
-    intro.classList.add('is-morphing');
-    const started = performance.now();
-    const duration = 1080;
+    const t0 = performance.now();
     const step = now => {
-      const progress = Math.min(1, (now - started) / duration);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setShape(eased);
-      if (progress < 1 && !finished) frame = requestAnimationFrame(step);
-      else intro.classList.remove('is-morphing');
+      const t = (now - t0) / 900;
+      draw(Math.min(t, 1.2));
+      if (t < 1.2 && !done) frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);
   }
 
   function leave() {
-    if (finished) return;
-    finished = true;
+    if (done) return;
+    done = true;
     timers.forEach(clearTimeout);
     cancelAnimationFrame(frame);
-    document.querySelectorAll('#vhome .hm-top,#vhome .big').forEach((item, i) => item.style.setProperty('--in', i));
+    document.querySelectorAll('#vhome .hm-top,#vhome .big').forEach((el, i) => el.style.setProperty('--in', i));
     const root = document.documentElement.classList;
     root.add('enter');
     root.remove('boot');
     intro.classList.add('out');
-    setTimeout(() => intro.remove(), 520);
+    setTimeout(() => intro.remove(), 450);
     setTimeout(() => root.remove('enter'), 1400);
   }
 
-  skip?.addEventListener('click', leave, { once: true });
+  skip && skip.addEventListener('click', leave, { once: true });
   intro.classList.add('go');
-
-  if (reduced) {
-    setShape(1);
-    timers.push(setTimeout(leave, 650));
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    draw(1.2);
+    timers.push(setTimeout(leave, 600));
   } else {
-    timers.push(setTimeout(morph, 720));
-    timers.push(setTimeout(leave, 3050));
+    timers.push(setTimeout(morph, 800));
+    timers.push(setTimeout(leave, 2600));
   }
-
-  // Keep the app reachable if an animation frame is interrupted.
-  timers.push(setTimeout(leave, 5200));
+  timers.push(setTimeout(leave, 4500));
 })();

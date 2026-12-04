@@ -24,7 +24,7 @@ function render(){
  const u=N.ready()?N.user():null;
  if(!N.ready())e.innerHTML='<div class="ct-card"><b>Cloud sync</b><small>Sync isn\u2019t set up in this build.</small></div>';
  else if(!u)e.innerHTML='<div class="ct-card"><b>Sync across devices</b><small>Sign in with Google to back up your solves.</small><button class="com-btn p" id="accIn">Sign in with Google</button>'+(msg?'<small>'+msg+'</small>':'')+'</div>';
- else{const t=+LS.getItem(TK);e.innerHTML='<div class="ct-card"><b>'+u.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';')+'</b><small>'+(msg||(t?'Synced automatically \u00b7 last '+new Date(t).toLocaleString():'Syncing automatically'))+'</small><button class="com-btn" id="accOut">Sign out</button></div>'}
+ else e.innerHTML='';
  const i=$('accIn'),o=$('accOut');
  if(i)i.onclick=()=>{msg='';N.signIn()};
   if(o)o.onclick=()=>N.signOut();
