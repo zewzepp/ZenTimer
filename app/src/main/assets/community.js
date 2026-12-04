@@ -1,15 +1,13 @@
-/* Community: groups (public/private, admin-approved), friends and private chats over the Firestore REST API; photos, videos and voice clips go to Cloudinary (free plan, no card).
+/* Community: groups (public/private, admin-approved), friends and private chats over the Firestore REST API.
    Android app only: it reuses the Google sign-in from sync.js and gets its ID token from SaturnCloud.token(). */
 (()=>{
 const N=window.SaturnCloud,$=i=>document.getElementById(i),LS=localStorage;
 LS.removeItem('saturn-ach');LS.removeItem('saturn-ach-new');
 const PRJ='zentimerr',RN='projects/'+PRJ+'/databases/(default)/documents',API='https://firestore.googleapis.com/v1/'+RN;
-const CLD='tcaf1wig',PRE='Zen Timer',MAXV=30e6,MAXA=120; /* Cloudinary cloud name and unsigned upload preset (see README) */
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const svg=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+p+'"/></svg>';
-const IC={ph:svg('M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4'),mic:svg('M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v4'),
+const IC={
  sv:svg('M12 8v5l3 2M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16M9 2h6'),go:svg('M3 11l18-8-8 18-2-8z'),no:svg('M6 6l12 12M18 6L6 18'),ok:svg('M5 12l5 5 9-10')};
-const okUrl=u=>typeof u=='string'&&u.startsWith('https://res.cloudinary.com/');
 /* Firestore value <-> plain object */
 const V=v=>typeof v=='number'?{integerValue:String(Math.round(v))}:Array.isArray(v)?{arrayValue:{values:v.map(V)}}:{stringValue:String(v)};
 const F=o=>{const f={};for(const k in o)if(o[k]!=null&&o[k]!=='')f[k]=V(o[k]);return f};
@@ -17,7 +15,7 @@ const D=f=>{const o={};for(const k in f){const v=f[k];o[k]=v.stringValue!=null?v
 const fm=ms=>{const s=ms/1000;return s>=60?Math.floor(s/60)+':'+(s%60).toFixed(2).padStart(5,'0'):s.toFixed(2)};
 const tmf=r=>r.p==3?'DNF':fm(r.t+(r.p==2?2000:0))+(r.p==2?'+2':'');
 const isOpen=()=>document.body.dataset.v=='com';
-let tk='',tkAt=0,tkW=[],me=null,tab='g',peer=null,fr=[],pf={},cur=null,since='',maxT=0,seen=new Set(),tm=0,hb=0,rec=null,n=0,errT=0,grp=null,sub='',gv=0;
+let tk='',tkAt=0,tkW=[],me=null,tab='g',peer=null,fr=[],pf={},cur=null,since='',maxT=0,seen=new Set(),tm=0,hb=0,n=0,errT=0,grp=null,sub='',gv=0;
 
 /* ---------- network ---------- */
 const token=()=>tk&&Date.now()-tkAt<30*6e4?Promise.resolve(tk):new Promise((ok,no)=>{tkW.push({ok,no});if(tkW.length==1)N.token()});
@@ -30,13 +28,6 @@ async function fs(path,o={}){
 }
 const query=(parent,q)=>fs((parent?'/'+parent:'')+':runQuery',{m:'POST',b:{structuredQuery:q}}).then(r=>r.filter(x=>x.document));
 const idOf=d=>d.name.split('/').pop();
-async function upload(blob){
- if(!CLD||!PRE)throw new Error('Sending media isn\u2019t set up in this build yet.');
- const fd=new FormData();fd.append('file',blob);fd.append('upload_preset',PRE);
- const r=await fetch('https://api.cloudinary.com/v1_1/'+encodeURIComponent(CLD)+'/auto/upload',{method:'POST',body:fd}),j=await r.json().catch(()=>({}));
- if(!r.ok||!j.secure_url){const e=new Error(j.error&&j.error.message||'Upload failed ('+r.status+')');e.code=r.status;throw e}
- return j.secure_url
-}
 
 /* ---------- profile and presence ---------- */
 const beat=code=>{hb=Date.now();return fs('/profiles/'+me.uid+'?updateMask.fieldPaths=n&updateMask.fieldPaths=seen'+(code?'&updateMask.fieldPaths=code':''),{m:'PATCH',b:{fields:F({n:me.name,seen:Date.now(),code})}})};
@@ -61,8 +52,7 @@ function tabs(on){
 }
 function stopAll(){
  clearTimeout(tm);cur=null;
- if(rec){rec.go=false;try{rec.r.stop()}catch(e){}}
- for(const i of ['cmSheet','cmLb','cmMenu']){const e=$(i);if(e)e.remove()}
+ for(const i of ['cmSheet','cmMenu']){const e=$(i);if(e)e.remove()}
 }
 function start(){
  stopAll();$('comTitle').textContent='Community';peer=null;
@@ -91,12 +81,8 @@ function loop(){
 function chat(parent,g){
  cur={parent};since='';maxT=0;seen=new Set();
  body().innerHTML=(g?'<div class="cm-gh"><span>'+nMem(g)+(g.v=='private'?' \u00b7 Private':'')+'</span><button type="button" class="gi" id="gInfo">Group info</button></div>':'')+'<div class="cm-list" id="cmList"></div><div class="cm-err" id="cmErr"></div>'+
-  '<div class="cm-bar" id="cmBar"><div class="cb-n"><input type="file" id="cmFile" accept="image/*,video/*" hidden><button class="ic" id="cmPh" type="button" aria-label="Photo or video">'+IC.ph+'</button><button class="ic" id="cmMic" type="button" aria-label="Voice clip">'+IC.mic+'</button><button class="ic" id="cmSv" type="button" aria-label="Share a solve">'+IC.sv+'</button><input id="cmIn" maxlength="1000" placeholder="Message" autocomplete="off"><button class="ic p" id="cmGo" type="button" aria-label="Send">'+IC.go+'</button></div>'+
-  '<div class="cb-r"><button class="ic" id="cmRx" type="button" aria-label="Cancel">'+IC.no+'</button><span id="cmRt">0:00</span><button class="ic p" id="cmRs" type="button" aria-label="Send voice clip">'+IC.go+'</button></div></div>';
- $('cmPh').onclick=()=>$('cmFile').click();
- $('cmFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)sendFile(f)};
- $('cmMic').onclick=micStart;$('cmSv').onclick=sheet;
- $('cmRx').onclick=()=>{rec.go=false;rec.r.stop()};$('cmRs').onclick=()=>rec.r.stop();
+  '<div class="cm-bar" id="cmBar"><div class="cb-n"><button class="ic" id="cmSv" type="button" aria-label="Share a solve">'+IC.sv+'</button><input id="cmIn" maxlength="1000" placeholder="Message" autocomplete="off"><button class="ic p" id="cmGo" type="button" aria-label="Send">'+IC.go+'</button></div>'+'</div>';
+ $('cmSv').onclick=sheet;
  const go=()=>{const i=$('cmIn'),v=i.value.trim();if(!v)return;i.value='';post({k:'text',x:v})};
  $('cmGo').onclick=go;$('cmIn').onkeydown=e=>{if(e.key=='Enter')go()};
  if(g)$('gInfo').onclick=()=>ginfo(g);
@@ -123,13 +109,9 @@ function bub(m){
  d.className='cm'+(mine?' me':'');d.dataset.id=m.id;d.dataset.t=m.t;
  let h=mine?'':'<span class="cm-nm">'+esc(m.n)+'</span>';
  if(m.k=='solve')h+='<div class="cs"><div class="cs-h"><span>'+esc(m.pz)+'</span><b>'+esc(m.tm)+'</b></div>'+(m.sc?'<code>'+esc(m.sc)+'</code><button type="button" class="cs-c" data-sc="'+esc(m.sc)+'">Copy scramble</button>':'')+'</div>';
- else if(m.k=='img'&&okUrl(m.m))h+='<img src="'+esc(m.m)+'" loading="lazy" alt="Photo">';
- else if(m.k=='vid'&&okUrl(m.m))h+='<video src="'+esc(m.m)+'" controls playsinline preload="metadata"></video>';
- else if(m.k=='aud'&&okUrl(m.m))h+='<audio src="'+esc(m.m)+'" controls preload="none"></audio>';
  else h+='<span class="cm-tx">'+esc(m.x).replace(/https?:\/\/[^\s<]+/g,u=>'<a href="'+u+'" target="_blank" rel="noopener">'+u+'</a>')+'</span>';
  h+='<time>'+dt.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+(today?'':' \u00b7 '+dt.toLocaleDateString([],{month:'short',day:'numeric'}))+'</time>';
  d.innerHTML=h;
- const im=d.querySelector('img');if(im)im.onclick=()=>{const l=document.createElement('div');l.id='cmLb';l.className='cm-lb';l.innerHTML='<img src="'+esc(m.m)+'" alt="">';l.onclick=()=>l.remove();document.body.appendChild(l)};
  const cp=d.querySelector('.cs-c');if(cp)cp.onclick=()=>{try{SaturnNative.copy(cp.dataset.sc)}catch(e){try{navigator.clipboard.writeText(cp.dataset.sc)}catch(_){}}cp.textContent='Copied'};
  press(d,m);
  return d
@@ -143,37 +125,7 @@ async function post(m){
  }catch(e){toast(e.message);return false}
 }
 
-/* ---------- media, voice, solves ---------- */
-async function shrink(f){
- const b=await createImageBitmap(f),s=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');
- c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);c.getContext('2d').drawImage(b,0,0,c.width,c.height);
- return new Promise((ok,no)=>c.toBlob(x=>x?ok(x):no(new Error('Image failed')),'image/jpeg',.82))
-}
-async function sendFile(f){
- const ty=f.type||'',img=ty.startsWith('image/'),vid=ty.startsWith('video/'),aud=ty.startsWith('audio/');
- if(!img&&!vid&&!aud)return toast('Only photos, videos and voice clips can be sent.');
- let b=f;
- if(img&&ty!='image/gif'){try{b=await shrink(f)}catch(e){}}
- if(b.size>MAXV)return toast('That file is too large (max 30 MB).');
- toast('Sending\u2026');
- try{
-  const u=await upload(b);
-  if(await post({k:img?'img':vid?'vid':'aud',m:u})&&$('cmErr'))$('cmErr').textContent=''
- }catch(e){toast(e.message)}
-}
-const fmt2=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-async function micStart(){
- if(rec)return;
- if(!navigator.mediaDevices||!window.MediaRecorder)return toast('Voice clips aren\u2019t supported here.');
- try{
-  const st=await navigator.mediaDevices.getUserMedia({audio:true}),mt=['audio/webm;codecs=opus','audio/mp4','audio/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'',r=new MediaRecorder(st,mt?{mimeType:mt}:undefined),ch=[];
-  const x=rec={r,go:true,t0:Date.now()};
-  r.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};
-  r.onstop=()=>{st.getTracks().forEach(t=>t.stop());clearInterval(x.iv);rec=null;const b=$('cmBar');if(b)b.classList.remove('rec');if(x.go&&ch.length)sendFile(new Blob(ch,{type:r.mimeType||mt||'audio/webm'}))};
-  r.start();$('cmBar').classList.add('rec');$('cmRt').textContent='0:00';
-  x.iv=setInterval(()=>{const s=Math.floor((Date.now()-x.t0)/1000);$('cmRt').textContent=fmt2(s);if(s>=MAXA)r.stop()},250)
- }catch(e){toast('Microphone unavailable. Allow it when asked.')}
-}
+/* ---------- share a solve ---------- */
 function sheet(){
  try{Saturn.flush()}catch(e){}
  let s;try{const d=JSON.parse(LS.getItem('saturn'));s=d.S[d.c]}catch(e){}

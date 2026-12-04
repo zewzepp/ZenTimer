@@ -4,14 +4,13 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function validMsg() {
       let d = request.resource.data;
-      return d.keys().hasOnly(['u', 'n', 't', 'k', 'x', 'm', 'pz', 'tm', 'sc'])
+      return d.keys().hasOnly(['u', 'n', 't', 'k', 'x', 'pz', 'tm', 'sc'])
         && d.u == request.auth.uid
         && d.t == request.time
-        && d.k in ['text', 'solve', 'img', 'vid', 'aud']
+        && d.k in ['text', 'solve']
         && d.n is string && d.n.size() <= 40
         && (!('x' in d) || (d.x is string && d.x.size() <= 1000))
-        && (!('sc' in d) || (d.sc is string && d.sc.size() <= 400))
-        && (!('m' in d) || (d.m is string && d.m.matches('https://res.cloudinary.com/.*')));
+        && (!('sc' in d) || (d.sc is string && d.sc.size() <= 400));
     }
     function friends(p) {
       let f = get(/databases/$(database)/documents/friendships/$(p)).data;
