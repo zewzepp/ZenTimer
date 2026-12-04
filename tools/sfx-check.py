@@ -1,4 +1,4 @@
-"""Render every Saturn Timer sound offline in headless Chromium (OfflineAudioContext), measure peaks, write wavs.
+"""Render every Zen Timer sound offline in headless Chromium (OfflineAudioContext), measure peaks, write wavs.
 usage: python3 sfx-check.py measure   -> prints median/min/max peak per sound (dBFS, before the master limiter)
        python3 sfx-check.py wav OUTDIR -> one rendered example per sound as 48 kHz 32-bit float wav"""
 import sys, json, os, struct, statistics, math

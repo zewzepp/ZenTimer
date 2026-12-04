@@ -1,4 +1,4 @@
-/* Saturn cube engine: NxN sticker model (2x2-5x5), net layout.
+/* Zen cube engine: NxN sticker model (2x2-5x5), net layout.
    Coordinates are doubled integers so even cubes have integer positions.
    Axes: x = right, y = up, z = toward the viewer (F). */
 (function(root){
@@ -82,6 +82,6 @@ function crossDist(scr){scr=z2s(scr);init();var st=CROSS0.slice(),mv=parse(scr),
  return DIST[init.key(st)]}
 // extend a scramble with the first moves of its optimal cross solution so the cross is exactly lv moves from solved (needs lv <= current length)
 function crossTo(scr,lv){var sol=fmt(crossSolve(crossState(z2s(scr)))).split(' ').filter(Boolean),k=sol.length-lv;return k>0?scr+' '+z2s(sol.slice(0,k).join(' ')):scr}
-root.SaturnC={crossTo:crossTo,rnd:rnd,crossHint:crossHint,z2s:z2s,crossDist:crossDist,makeCube:makeCube,parse:parse,turn:turn,net:net,netLayout:netLayout,init:init};
-if(typeof module!=='undefined')module.exports=root.SaturnC;
+root.ZenC={crossTo:crossTo,rnd:rnd,crossHint:crossHint,z2s:z2s,crossDist:crossDist,makeCube:makeCube,parse:parse,turn:turn,net:net,netLayout:netLayout,init:init};
+if(typeof module!=='undefined')module.exports=root.ZenC;
 })(typeof window!=='undefined'?window:globalThis);

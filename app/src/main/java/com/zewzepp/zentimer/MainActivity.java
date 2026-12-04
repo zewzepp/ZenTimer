@@ -73,7 +73,7 @@ public class MainActivity extends Activity {
     private boolean ttsReady = false;
     private PermissionRequest pendingPerm;
 
-    /** Exposed to the web app as window.SaturnNative */
+    /** Exposed to the web app as window.ZenNative */
     public class Native {
         @JavascriptInterface
         public void keepOn(final boolean on) {
@@ -122,7 +122,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** Exposed to the web app as window.SaturnCloud: Google sign-in and one cloud copy of the solves (Firestore users/{uid}). */
+    /** Exposed to the web app as window.ZenCloud: Google sign-in and one cloud copy of the solves (Firestore users/{uid}). */
     public class Cloud {
         @JavascriptInterface
         public boolean ready() { return auth() != null; }
@@ -153,7 +153,7 @@ public class MainActivity extends Activity {
             return e == null ? "" : e.split("@")[0];
         }
 
-        /** Fresh Firebase ID token for the Community REST calls; answers through SaturnCom.tok (empty when signed out). */
+        /** Fresh Firebase ID token for the Community REST calls; answers through ZenCom.tok (empty when signed out). */
         @JavascriptInterface
         public void token() {
             FirebaseAuth a = auth();
@@ -211,14 +211,14 @@ public class MainActivity extends Activity {
         try { return FirebaseAuth.getInstance(); } catch (Throwable t) { return null; }
     }
 
-    /** Sends a result back to sync.js (SaturnSync.cb). */
+    /** Sends a result back to sync.js (ZenSync.cb). */
     private void cb(String type, String data) {
-        final String js = "window.SaturnSync&&SaturnSync.cb(" + JSONObject.quote(type) + "," + JSONObject.quote(data == null ? "" : data) + ")";
+        final String js = "window.ZenSync&&ZenSync.cb(" + JSONObject.quote(type) + "," + JSONObject.quote(data == null ? "" : data) + ")";
         web.post(() -> web.evaluateJavascript(js, null));
     }
 
     private void tok(String t) {
-        final String js = "window.SaturnCom&&SaturnCom.tok(" + JSONObject.quote(t) + ")";
+        final String js = "window.ZenCom&&ZenCom.tok(" + JSONObject.quote(t) + ")";
         web.post(() -> web.evaluateJavascript(js, null));
     }
 
@@ -273,7 +273,7 @@ public class MainActivity extends Activity {
     public class Voice {
         @JavascriptInterface
         public void speak(String text) {
-            if (tts != null && ttsReady) tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "saturn");
+            if (tts != null && ttsReady) tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "zen");
         }
     }
 
@@ -321,9 +321,9 @@ public class MainActivity extends Activity {
         s.setBuiltInZoomControls(false);
         s.setSupportZoom(false);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
-        web.addJavascriptInterface(new Native(), "SaturnNative");
+        web.addJavascriptInterface(new Native(), "ZenNative");
         web.addJavascriptInterface(new Voice(), "AndroidTTS");
-        web.addJavascriptInterface(new Cloud(), "SaturnCloud");
+        web.addJavascriptInterface(new Cloud(), "ZenCloud");
 
         web.setWebViewClient(new WebViewClient() {
             @Override

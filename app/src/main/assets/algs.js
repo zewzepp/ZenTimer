@@ -1,4 +1,4 @@
-/* Saturn Algorithms: a category menu first (F2L, AF2L, OLL, PLL, VLS, ZBLL), then the list of that category.
+/* Zen Algorithms: a category menu first (F2L, AF2L, OLL, PLL, VLS, ZBLL), then the list of that category.
    F2L, OLL, PLL are built in; Advanced F2L, VLS and ZBLL load on demand from algdata.js. Cards are added a screenful at a time. */
 (function(){
 'use strict';
@@ -72,7 +72,7 @@ const BL={f2l:'First two layers',adv:'Advanced F2L cases',oll:'Orient the last l
 const R=document.querySelector('#valgs .al');
 let cur=0,built=false,fl='',q='',slot=0,gen=0,rows=[],shown=0,io=null,so=null,at=new Map();
 const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const copy=(a,el)=>{try{if(window.SaturnNative&&SaturnNative.copy)SaturnNative.copy(a);else navigator.clipboard.writeText(a)}catch(_){}
+const copy=(a,el)=>{try{if(window.ZenNative&&ZenNative.copy)ZenNative.copy(a);else navigator.clipboard.writeText(a)}catch(_){}
  try{SFX.play('save')}catch(_){}
  el.classList.add('ok');setTimeout(()=>el.classList.remove('ok'),700)};
 // the big data file is fetched and parsed only when a lazy category is opened

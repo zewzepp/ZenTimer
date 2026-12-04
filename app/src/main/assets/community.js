@@ -1,8 +1,7 @@
 /* Community: Messenger-style group chats, friends and private chats over the Firestore REST API.
-   Android app only: it reuses the Google sign-in from sync.js and gets its ID token from SaturnCloud.token(). */
+   Android app only: it reuses the Google sign-in from sync.js and gets its ID token from ZenCloud.token(). */
 (()=>{
-const N=window.SaturnCloud,$=i=>document.getElementById(i),LS=localStorage;
-LS.removeItem('saturn-ach');LS.removeItem('saturn-ach-new');
+const N=window.ZenCloud,$=i=>document.getElementById(i),LS=localStorage;
 const PRJ='zentimerr',RN='projects/'+PRJ+'/databases/(default)/documents',API='https://firestore.googleapis.com/v1/'+RN;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const svg=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+p+'"/></svg>';
@@ -81,7 +80,7 @@ function stopAll(){
 function start(){
  stopAll();peer=null;grp=null;sub='';me=null;head({t:'Chats'});
  if(!N||!N.ready()){body().innerHTML=note(N?'Community isn\u2019t set up in this build.':'Community is available in the Android app.');return}
- if(!N.user()){body().innerHTML='<div class="com-sc"><div id="comAcc"></div></div>';SaturnSync.open();return}
+ if(!N.user()){body().innerHTML='<div class="com-sc"><div id="comAcc"></div></div>';ZenSync.open();return}
  me={uid:N.uid(),name:(N.name()||'Cuber').slice(0,30),ph:''};
  body().innerHTML=note('Connecting\u2026');
  loadMe().then(()=>show('g')).catch(fail)
@@ -100,7 +99,7 @@ function loop(){
 }
 function toast(t){const e=$('cmErr');if(!e)return;e.textContent=t;clearTimeout(errT);errT=setTimeout(()=>{e.textContent=''},4000)}
 const say=(id,t)=>{const e=$(id);if(e)e.textContent=t};
-const copy=(t,b)=>{try{SaturnNative.copy(t)}catch(e){try{navigator.clipboard.writeText(t)}catch(_){}}if(b){const o=b.textContent;b.textContent='Copied';setTimeout(()=>{b.textContent=o},1400)}};
+const copy=(t,b)=>{try{ZenNative.copy(t)}catch(e){try{navigator.clipboard.writeText(t)}catch(_){}}if(b){const o=b.textContent;b.textContent='Copied';setTimeout(()=>{b.textContent=o},1400)}};
 
 /* ---------- photos ---------- */
 function pick(cb,err){
@@ -243,8 +242,8 @@ async function post(m){
 
 /* ---------- share a solve ---------- */
 function sheet(){
- try{Saturn.flush()}catch(e){}
- let s;try{const d=JSON.parse(LS.getItem('saturn'));s=d.S[d.c]}catch(e){}
+ try{Zen.flush()}catch(e){}
+ let s;try{const d=JSON.parse(LS.getItem('zen'));s=d.S[d.c]}catch(e){}
  const t=s&&s.t||[];if(!t.length)return toast('No solves in the current session yet.');
  const el=document.createElement('div');el.id='cmSheet';el.className='cm-sh';
  el.innerHTML='<div><h2>Share a solve</h2><p>'+esc(s.p)+' \u00b7 '+esc(s.n)+'</p>'+t.slice(-15).reverse().map((r,i)=>'<button type="button" class="cs-r" data-i="'+(t.length-1-i)+'"><b>'+tmf(r)+'</b><small>'+esc(r.s||'No scramble saved')+'</small></button>').join('')+'<button type="button" class="com-btn" id="shX">Cancel</button></div>';
@@ -259,7 +258,7 @@ function sheet(){
 /* ---------- friends ---------- */
 function friends(){
  sub='fr';head({t:'Friends'});
- body().innerHTML='<div class="com-sc"><label class="sr">'+IC.sr+'<input id="faIn" maxlength="30" placeholder="Search username or ID" autocomplete="off" autocapitalize="none" style="text-transform:none"></label><div id="faRes"></div><div id="frList"></div></div>';
+ body().innerHTML='<div class="com-sc"><label class="cm-sr">'+IC.sr+'<input id="faIn" maxlength="30" placeholder="Search username or ID" autocomplete="off" autocapitalize="none" style="text-transform:none"></label><div id="faRes"></div><div id="frList"></div></div>';
  $('faIn').oninput=()=>{clearTimeout(st);st=setTimeout(search,300)};
  loadFriends().catch(fail)
 }
@@ -389,7 +388,7 @@ async function groups(){
  const L=r.map(gdoc).sort((a,b)=>String(a.n).localeCompare(String(b.n)));
  loadFriends().catch(()=>{});
  if(!L.length){b.innerHTML='<div class="com-sc"><div class="gp-e"><p>No chats yet. Join a group or start your own.</p>'+gbtns()+'</div></div>';wireBtns();return}
- b.innerHTML='<div class="com-sc"><label class="sr">'+IC.sr+'<input id="gsIn" placeholder="Search chats" autocomplete="off" style="text-transform:none"></label><div id="gList">'+L.map(g=>'<div class="ch" data-g="'+esc(g.id)+'">'+av(g.n,g.ph,g.id,'lg')+'<div class="ch-m"><b>'+esc(g.n)+'</b><small id="gp'+esc(g.id)+'">'+nMem(g)+(g.v=='private'?' \u00b7 Private':'')+'</small></div><small class="rq" id="gq'+esc(g.id)+'"></small>'+(muted('groups/'+g.id)?'<span class="mu">'+IC.mu+'</span>':'')+'<i class="ud"></i></div>').join('')+'</div></div><div class="gp-b fix">'+gbtns()+'</div>';
+ b.innerHTML='<div class="com-sc"><label class="cm-sr">'+IC.sr+'<input id="gsIn" placeholder="Search chats" autocomplete="off" style="text-transform:none"></label><div id="gList">'+L.map(g=>'<div class="ch" data-g="'+esc(g.id)+'">'+av(g.n,g.ph,g.id,'lg')+'<div class="ch-m"><b>'+esc(g.n)+'</b><small id="gp'+esc(g.id)+'">'+nMem(g)+(g.v=='private'?' \u00b7 Private':'')+'</small></div><small class="rq" id="gq'+esc(g.id)+'"></small>'+(muted('groups/'+g.id)?'<span class="mu">'+IC.mu+'</span>':'')+'<i class="ud"></i></div>').join('')+'</div></div><div class="gp-b fix">'+gbtns()+'</div>';
  b.querySelectorAll('[data-g]').forEach(e=>e.onclick=()=>openGroup(L.find(g=>g.id==e.dataset.g)));wireBtns();
  $('gsIn').oninput=e=>{const q=e.target.value.trim().toLowerCase();b.querySelectorAll('[data-g]').forEach(x=>{x.hidden=!!q&&!x.querySelector('b').textContent.toLowerCase().includes(q)})};
  L.slice(0,20).forEach(g=>{
@@ -462,7 +461,7 @@ function createForm(){
 }
 
 /* ---------- group info ---------- */
-const row=(id,ic,t,x,c)=>'<button type="button" class="row'+(c?' '+c:'')+'" id="'+id+'">'+ic+'<span>'+t+'</span>'+(x||'')+'</button>';
+const row=(id,ic,t,x,c)=>'<button type="button" class="cm-row'+(c?' '+c:'')+'" id="'+id+'">'+ic+'<span>'+t+'</span>'+(x||'')+'</button>';
 async function ginfo(g){
  stopAll();sub='info';head({t:'Group info'});const v=++gv,b=body();b.innerHTML=note('Loading\u2026');
  try{Object.assign(g,gdoc(await fs('/groups/'+g.id)));grp=g;await members(g)}catch(e){if(e.code==403||e.code==404)return show('g');return fail(e)}
@@ -476,7 +475,7 @@ async function ginfo(g){
   (adm?'<small class="gp-m">Hold a member to kick them.</small>':'')+
   (adm||!priv?row('giAdd',IC.plus,'Add members'):'')+
   row('giOut',IC.out,own?'Delete group':'Leave group','','dg')+
-  row('giMu',muted(p)?IC.mu:IC.bell,'Mute group','<i class="sw'+(muted(p)?' on':'')+'"></i>')+
+  row('giMu',muted(p)?IC.mu:IC.bell,'Mute group','<i class="cm-sw'+(muted(p)?' on':'')+'"></i>')+
   (adm&&priv?'<h2 class="com-g">Admin approval<small>'+rq.length+'</small></h2>'+(g.code?'<div class="ct-card"><b>Group code</b><div class="fc"><code>'+esc(g.code)+'</code><button type="button" class="com-btn" id="giCp">Copy</button></div></div>':'')+
    (rq.length?rq.map(r=>'<div class="fr">'+av(r.n,'',r.u)+'<div class="fr-m"><b>'+esc(r.n||'Cuber')+'</b></div><span><button type="button" class="ic p" data-a="ok" data-u="'+esc(r.u)+'" aria-label="Accept">'+IC.ok+'</button><button type="button" class="ic" data-a="no" data-u="'+esc(r.u)+'" aria-label="Reject">'+IC.no+'</button></span></div>').join(''):'<div class="ct-card"><small style="margin:0">No join requests right now.</small></div>'):'')+'</div>';
  $('gnIn').value=g.n;
@@ -487,7 +486,7 @@ async function ginfo(g){
   try{await upd(p,{n,ph:g.ph},['n','ph']);g.n=n;ginfo(g)}catch(e){say('giMsg',e.message)}
  };
  const ad=$('giAdd');if(ad)ad.onclick=()=>addMembers(g);
- $('giMu').onclick=()=>{const m=!muted(p);setMute(p,m);$('giMu').querySelector('.sw').classList.toggle('on',m);$('giMu').querySelector('svg').outerHTML=m?IC.mu:IC.bell};
+ $('giMu').onclick=()=>{const m=!muted(p);setMute(p,m);$('giMu').querySelector('.cm-sw').classList.toggle('on',m);$('giMu').querySelector('svg').outerHTML=m?IC.mu:IC.bell};
  const cp=$('giCp');if(cp)cp.onclick=()=>copy(g.code,cp);
  if(adm)b.querySelectorAll('.mb').forEach(e=>{const u=e.dataset.u;if(u!=me.uid&&!g.ad.includes(u))hold(e,()=>kick(g,u))});
  b.querySelectorAll('[data-a]').forEach(x=>x.onclick=async()=>{
@@ -531,7 +530,7 @@ async function addMembers(g){
 }
 
 /* ---------- wiring ---------- */
-window.SaturnCom={
+window.ZenCom={
  tok(t){const w=tkW;tkW=[];if(t){tk=t;tkAt=Date.now()}w.forEach(x=>t?x.ok(t):x.no(new Error('Sign in again.')))},
  auth(){tk='';me=null;if(isOpen()){start();if(sw&&N&&!N.user()){sw=0;N.signIn()}}}
 };

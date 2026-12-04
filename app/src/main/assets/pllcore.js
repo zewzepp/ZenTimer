@@ -1,4 +1,4 @@
-/* Saturn PLL engine: 3x3 sticker model, the 21 PLL cases, case generator and cross-colour schemes (no DOM). */
+/* Zen PLL engine: 3x3 sticker model, the 21 PLL cases, case generator and cross-colour schemes (no DOM). */
 (function(root){
 'use strict';
 var CW={x:function(v){return[v[0],v[2],-v[1]]},y:function(v){return[-v[2],v[1],v[0]]},z:function(v){return[v[1],-v[0],v[2]]}};

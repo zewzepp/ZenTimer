@@ -2,12 +2,12 @@
 const $=i=>document.getElementById(i),P=(n)=>{try{SFX.play(n)}catch(e){}},G={U:0,D:0,R:1,L:1,F:2,B:2},PZ={'2x2':['URF',11],'3x3':['URFDLB',20],'4x4':['URFDLB',40],'5x5':['URFDLB',60]},
 DEF={insp:0,ilen:15,alert:0,hold:300,live:0,dec:3,mph:1,keep:0,ssz:2,two:0,bgdim:35,bgblur:0,sfx:0,ui:1,vol:100,dark:1},esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 let D={set:{...DEF},S:[{n:'Session 1',p:'3x3',t:[]}],c:0},wl=null,scr='',st='idle',pv='idle',t0=0,hT=0,iI=0,iT=0,pen=0,raf=0,sp=[],al=[0,0],ac=null,np='3x3',blk=0,shown=false,sel=new Set(),lp=0,lpd=0,ex=-1;const pr={L:0,R:0};
-try{const x=JSON.parse(localStorage.getItem('saturn'));if(x&&x.S&&x.S.length)D={S:x.S,c:Math.min(x.c|0,x.S.length-1),set:{...DEF,...x.set}};['vib','hide','diff','side'].forEach(k=>delete D.set[k]);if(D.set.two>1)D.set.two=1}catch(e){}
-try{localStorage.removeItem('saturnw')}catch(e){}
-let sv=0,LT=0,lim=150;const flush=()=>{clearTimeout(sv);sv=0;try{localStorage.setItem('saturn',JSON.stringify(D))}catch(e){}},save=()=>{if(!sv)sv=setTimeout(flush,350)},ses=()=>D.S[D.c],V=$('vtimer'),IN=()=>D.set.insp;
+try{const x=JSON.parse(localStorage.getItem('zen'));if(x&&x.S&&x.S.length)D={S:x.S,c:Math.min(x.c|0,x.S.length-1),set:{...DEF,...x.set}};['vib','hide','diff','side'].forEach(k=>delete D.set[k]);if(D.set.two>1)D.set.two=1}catch(e){}
+try{localStorage.removeItem('zenw')}catch(e){}
+let sv=0,LT=0,lim=150;const flush=()=>{clearTimeout(sv);sv=0;try{localStorage.setItem('zen',JSON.stringify(D))}catch(e){}},save=()=>{if(!sv)sv=setTimeout(flush,350)},ses=()=>D.S[D.c],V=$('vtimer'),IN=()=>D.set.insp;
 // views
-async function wake(){try{const w=D.set.keep&&document.body.dataset.v=='timer'&&!document.hidden;try{window.SaturnNative&&SaturnNative.keepOn&&SaturnNative.keepOn(!!w)}catch(_){}if(w&&!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request('screen');wl.onrelease=()=>wl=null}else if(!w&&wl)wl.release()}catch(e){}}
-function orient(){try{if(window.SaturnNative&&SaturnNative.timerOrientation)SaturnNative.timerOrientation(!!D.set.two&&document.body.dataset.v=='timer')}catch(e){}}
+async function wake(){try{const w=D.set.keep&&document.body.dataset.v=='timer'&&!document.hidden;try{window.ZenNative&&ZenNative.keepOn&&ZenNative.keepOn(!!w)}catch(_){}if(w&&!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request('screen');wl.onrelease=()=>wl=null}else if(!w&&wl)wl.release()}catch(e){}}
+function orient(){try{if(window.ZenNative&&ZenNative.timerOrientation)ZenNative.timerOrientation(!!D.set.two&&document.body.dataset.v=='timer')}catch(e){}}
 const HM=$('vhome').firstElementChild,RM=matchMedia('(prefers-reduced-motion: reduce)').matches;let navBusy=0;
 /* screen changes: the new screen rises 12 px and fades in while the old one fades out */
 function viewSwap(v){
@@ -20,7 +20,7 @@ function viewSwap(v){
 }
 const setV=v=>{if(v=='home')homeReset();document.body.dataset.v=v;orient();viewSwap(v);wake()};
 history.replaceState({v:'home'},'');setV('home');setTimeout(homeStats,0);
-setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>SaturnC.init()),3800);
+setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>ZenC.init()),3800);
 addEventListener('popstate',e=>setV(e.state&&e.state.v||'home'));document.addEventListener('visibilitychange',wake);
 function homeStats(){const e=$('heroSt');if(!e)return;try{const a=D.S.filter(x=>x.p=='3x3').reduce((r,x)=>r.concat(x.t),[]),v=a.map(val).filter(isFinite),s=D.S[D.c]||D.S[0],r=s.t;
  if(!v.length){e.innerHTML='<span class="n">No solves yet</span>';return}
@@ -38,7 +38,7 @@ $('xHome').onclick=()=>history.back();
 // scramble
 
 function gen(){const pz=ses().p,[m,n]=PZ[pz],c3=pz=='3x3',w=/[45]/.test(pz[0]);
- const mk=()=>{const o=[];let l='',p='';while(o.length<n){const f=m[SaturnC.rnd()*m.length|0];if(f==l||(G[f]==G[l]&&G[p]==G[l]))continue;o.push(f+(w&&SaturnC.rnd()<.35?'w':'')+['',"'",'2'][SaturnC.rnd()*3|0]);p=l;l=f}return o.join(' ')};
+ const mk=()=>{const o=[];let l='',p='';while(o.length<n){const f=m[ZenC.rnd()*m.length|0];if(f==l||(G[f]==G[l]&&G[p]==G[l]))continue;o.push(f+(w&&ZenC.rnd()<.35?'w':'')+['',"'",'2'][ZenC.rnd()*3|0]);p=l;l=f}return o.join(' ')};
  scr=c3&&rs3()||mk();hint(0);$('xScr').textContent=scr;drawNet()}
 // 3x3 scrambles: random-state, same method as csTimer (min2phase.js is csTimer's own solver: random cube state -> solve it -> scramble = the solution backwards).
 // Its tables take a moment to build, so they are warmed up once after the intro; until then the old random-move scramble is used.
@@ -46,14 +46,14 @@ let m2p=0;
 function rs3(){if(!m2p||!window.min2phase)return'';try{const m=min2phase,r=new m.Search().solution(m.randomCube(),21,1e9,50,m.INVERSE_SOLUTION).trim().split(/\s+/).join(' ');return/^[URFDLB][2']?( [URFDLB][2']?)*$/.test(r)?r:''}catch(e){return''}}
 function warm(){if(m2p||!window.min2phase)return;try{min2phase.solve(min2phase.randomCube());m2p=1;if(st=='idle'&&ses().p=='3x3'&&!shown){gen();}}catch(e){}}
 // cross hint (light bulb under the eye): optimal white cross for the current 3x3 scramble
-function hint(on){const e=$('xHint');e.hidden=!on;$('xHintB').classList.toggle('on',!!on);if(on){const h=SaturnC.crossHint(scr);const x=h||'Already solved';e.style.setProperty('--n',Math.max(x.length,18));e.innerHTML='<small>White cross · z2 first</small><b>'+x.replace(/^z2 /,'<i>z2</i> ')+'</b>'}}
+function hint(on){const e=$('xHint');e.hidden=!on;$('xHintB').classList.toggle('on',!!on);if(on){const h=ZenC.crossHint(scr);const x=h||'Already solved';e.style.setProperty('--n',Math.max(x.length,18));e.innerHTML='<small>White cross · z2 first</small><b>'+x.replace(/^z2 /,'<i>z2</i> ')+'</b>'}}
 $('xHintB').onclick=()=>{if(st!='idle'&&st!='insp')return;hint($('xHint').hidden?1:0)};
 // scrambled cube layout (net) shown at the bottom middle
 const SCH={U:'#f5f5f5',D:'#ffd23f',F:'#25c26e',B:'#2f7bff',R:'#ef4444',L:'#ff8a1f'};let netN=0,netR=[];
 function drawNet(){const N=+ses().p[0],g=$('xNetS');
- if(N!=netN){const L=SaturnC.netLayout(N);netN=N;g.setAttribute('viewBox',`-.1 -.1 ${(L.w+.2).toFixed(2)} ${(L.h+.2).toFixed(2)}`);
+ if(N!=netN){const L=ZenC.netLayout(N);netN=N;g.setAttribute('viewBox',`-.1 -.1 ${(L.w+.2).toFixed(2)} ${(L.h+.2).toFixed(2)}`);
   g.innerHTML=L.cells.map(c=>`<rect x="${c.x.toFixed(2)}" y="${c.y.toFixed(2)}" width="1" height="1" rx=".1"/>`).join('');netR=[...g.querySelectorAll('rect')]}
- const c=SaturnC.net(N,scr),k=SCH;netR.forEach((r,i)=>r.setAttribute('fill',k[c[i]]))}
+ const c=ZenC.net(N,scr),k=SCH;netR.forEach((r,i)=>r.setAttribute('fill',k[c[i]]))}
 // maths
 const val=r=>r.p==3?Infinity:r.t+(r.p==2?2000:0);
 function fmt(ms){const d=D.set.dec;if(ms==null)return'--';if(!isFinite(ms))return'DNF';const s=ms/1000,m=s/60|0,x=(s-m*60).toFixed(d);return m?m+':'+(x.length<d+3?'0':'')+x:x}
@@ -164,7 +164,7 @@ function buildS(){$('xBody').innerHTML=SP.map(s=>s.length==1?`<div class="sg">${
  '<div class="sbtn"><button class="pill" id="xCp">Copy times</button><button class="pill" id="xRn">Rename session</button><button class="pill" id="xClr">Clear session</button><button class="pill" id="xDel">Delete session</button></div>'}
 // dark/light: one GPU crossfade of the whole screen (instant where the WebView has no view transitions)
 let themed=null;
-function theme(){const d=!!D.set.dark,go=()=>{document.documentElement.classList.toggle('light',!d);const t=$('tc');if(t)t.content=d?'#070A11':'#EEF1F6';themeBtn();try{window.SaturnNative&&SaturnNative.theme&&SaturnNative.theme(d)}catch(_){}};
+function theme(){const d=!!D.set.dark,go=()=>{document.documentElement.classList.toggle('light',!d);const t=$('tc');if(t)t.content=d?'#070A11':'#EEF1F6';themeBtn();try{window.ZenNative&&ZenNative.theme&&ZenNative.theme(d)}catch(_){}};
  const fade=themed!==null&&themed!==d&&document.startViewTransition&&!RM;themed=d;fade?document.startViewTransition(go):go()}
 function lay(){bgApply();theme();try{SFX.cfg({ui:D.set.ui,vol:D.set.vol})}catch(e){}V.classList.toggle('two',!!D.set.two);document.body.dataset.two=D.set.two?'1':'0';$('xScr').dataset.z=D.set.ssz;$('xBulb').classList.toggle('on',!!D.set.insp);$('xBulb').setAttribute('aria-pressed',!!D.set.insp)}
 function apply(k){save();lay();if(k=='vol')setTimeout(()=>P('pick'),0);if(k=='ui'&&D.set.ui)setTimeout(()=>P('on'),0);if(k=='keep')wake();if(k=='two'){orient();tab(0);buildS()}render()}
@@ -176,12 +176,12 @@ $('xBody').onclick=e=>{const t=e.target,sw=t.closest('.sw'),b=t.closest('.ddb'),
  else if(it){const d=it.closest('.dd'),k=d.dataset.k;D.set[k]=+it.dataset.v;d.querySelectorAll('.ddi').forEach(x=>x.classList.toggle('on',x==it));d.querySelector('.ddb b').textContent=it.textContent;d.classList.remove('open');apply(k)}
  else if(t.id=='bgPick')$('bgFile').click();
  else if(t.id=='bgClr'){bgSet(null);vidClear();$('bgSt').textContent='None';t.disabled=true}
- else if(t.id=='xCp'){const tx=ses().t.map((r,i)=>(i+1)+'. '+lab(r)+'  '+r.s).join('\n');if(window.SaturnNative&&SaturnNative.copy){SaturnNative.copy(tx);t.textContent='Copied ✓'}else if(navigator.clipboard)navigator.clipboard.writeText(tx).then(()=>t.textContent='Copied ✓')}
+ else if(t.id=='xCp'){const tx=ses().t.map((r,i)=>(i+1)+'. '+lab(r)+'  '+r.s).join('\n');if(window.ZenNative&&ZenNative.copy){ZenNative.copy(tx);t.textContent='Copied ✓'}else if(navigator.clipboard)navigator.clipboard.writeText(tx).then(()=>t.textContent='Copied ✓')}
  else if(t.id=='xRn'){const n=(prompt('Session name',ses().n)||'').trim().slice(0,24);if(n){ses().n=n;save();opts();render()}}
  else if(t.id=='xClr')ask($('dS'),'Clear this session?','All times in it will be deleted.','Clear').then(y=>{if(y){P('del');ses().t=[];sel.clear();ex=-1;shown=false;save();render();opts()}})
  else if(t.id=='xDel'){if(D.S.length<2)ask($('dS'),'Can\u2019t delete','You need at least one session.','OK',1);else ask($('dS'),'Delete this session?','The session and all its times will be deleted.','Delete').then(y=>{if(y){D.S.splice(D.c,1);D.c=0;sel.clear();ex=-1;shown=false;save();opts();gen();render();$('xS').classList.remove('on')}})}};
 // background image (kept on the device, shrunk first so it fits in storage)
-const BGK='saturnbg',root=document.documentElement;
+const BGK='zenbg',root=document.documentElement;
 function bgHas(){return document.body.classList.contains('hasbg')}
 function bgSet(u){try{if(u)localStorage.setItem(BGK,u);else localStorage.removeItem(BGK)}catch(e){return false}
  if(u)root.style.setProperty('--bgimg','url("'+u+'")');else root.style.removeProperty('--bgimg');document.body.classList.toggle('hasbg',!!u);return true}
@@ -196,7 +196,7 @@ $('bgFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
   if(done){P('save');say('Custom image');const c=$('bgClr');if(c)c.disabled=false}else say('Image too large to save')}catch(_){say('Could not read that image')}};
 try{const u=localStorage.getItem(BGK);if(u){root.style.setProperty('--bgimg','url("'+u+'")');document.body.classList.add('hasbg')}}catch(e){}
 // background video: the file lives in IndexedDB (too big for localStorage); a still frame is kept as the image fallback
-const IDB={db(){return new Promise((ok,no)=>{const r=indexedDB.open('saturn',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})},
+const IDB={db(){return new Promise((ok,no)=>{const r=indexedDB.open('zen',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})},
  async get(k){const d=await this.db();return new Promise((ok,no)=>{const q=d.transaction('f').objectStore('f').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})},
  async set(k,v){const d=await this.db();return new Promise((ok,no)=>{const t=d.transaction('f','readwrite'),o=t.objectStore('f');v==null?o.delete(k):o.put(v,k);t.oncomplete=()=>ok(true);t.onerror=()=>no(t.error)})}};
 let vUrl=null;
@@ -230,7 +230,7 @@ addEventListener('pagehide',flush);
 // automatic performance + battery saving (no setting): slow phones, data saver, battery saver or a low battery switch the light mode on by themselves
 const RT=document.documentElement;let bat=null;
 function autoPerf(){const n=navigator,c=n.connection,low=bat&&!bat.charging&&bat.level<=.2,
-  on=(window.SaturnNative&&SaturnNative.lite())||(!/iPhone|iPad/.test(n.userAgent)&&(n.hardwareConcurrency||8)<=4)||(n.deviceMemory||8)<=3||(c&&c.saveData)||low||matchMedia('(prefers-reduced-data: reduce)').matches?1:0;
+  on=(window.ZenNative&&ZenNative.lite())||(!/iPhone|iPad/.test(n.userAgent)&&(n.hardwareConcurrency||8)<=4)||(n.deviceMemory||8)<=3||(c&&c.saveData)||low||matchMedia('(prefers-reduced-data: reduce)').matches?1:0;
  if(on===LT&&RT.classList.contains('lite')==!!on)return;LT=on;RT.classList.toggle('lite',!!on);vidSync()}
 try{navigator.getBattery&&navigator.getBattery().then(b=>{bat=b;['levelchange','chargingchange'].forEach(n=>b.addEventListener(n,autoPerf));autoPerf()}).catch(()=>{})}catch(e){}
 // nothing animates while the app is in the background, and the home glow stops after a few idle seconds
@@ -239,9 +239,9 @@ document.addEventListener('visibilitychange',()=>{RT.classList.toggle('bgd',docu
 new MutationObserver(calmT).observe($('vhome'),{attributes:true,attributeFilter:['class']});
 HM.addEventListener('pointerdown',calmT,{passive:true});
 autoPerf();calmT();
-window.Saturn={ask,flush,apply(S,c){if(st!='idle')return false;D.S=S;D.c=Math.min(c,S.length-1);sel.clear();ex=-1;shown=false;flush();render();opts();homeStats();return true}};
+window.Zen={ask,flush,apply(S,c){if(st!='idle')return false;D.S=S;D.c=Math.min(c,S.length-1);sel.clear();ex=-1;shown=false;flush();render();opts();homeStats();return true}};
 setTimeout(()=>(window.requestIdleCallback||setTimeout)(warm),7500);
-setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>{try{SaturnC.init()}catch(e){}}),4200);
+setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>{try{ZenC.init()}catch(e){}}),4200);
 lay();opts();gen();render();
 })();
 

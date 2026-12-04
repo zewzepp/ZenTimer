@@ -1,10 +1,10 @@
 /* Google sign-in and cloud sync (Android app only). Local and cloud solves are merged, so neither side loses anything.
    A solve deleted on one device stays deleted: anything that was in the last synced state and is now missing on a side was deleted there. */
 (()=>{
-const N=window.SaturnCloud,$=i=>document.getElementById(i),LS=localStorage;
+const N=window.ZenCloud,$=i=>document.getElementById(i),LS=localStorage;
 if(!N)return;
 const rd=k=>{try{return JSON.parse(LS.getItem(k))}catch(e){return null}};
-const BK='saturn-base',TK='saturn-sync-t';
+const BK='zen-base',TK='zen-sync-t';
 let busy=0,msg='',last=0;
 const key=(s,r)=>s.n+'/'+s.p+'|'+(r.d||'')+':'+r.t+':'+r.p;
 const flat=S=>{const m=new Map();for(const s of S)for(const r of s.t)m.set(key(s,r),[s,r]);return m};
@@ -36,20 +36,20 @@ function sync(force){
 }
 function pulled(data){
  try{
-  Saturn.flush();
-  const Ld=rd('saturn')||{S:[],c:0},R=data?JSON.parse(data):{S:[]},M=merge(Ld,R);
-  if(JSON.stringify(M.S)!=JSON.stringify(Ld.S)&&!Saturn.apply(M.S,M.c)){busy=0;msg='Finish your solve; syncing again shortly.';render();setTimeout(()=>sync(1),15e3);return}
+  Zen.flush();
+  const Ld=rd('zen')||{S:[],c:0},R=data?JSON.parse(data):{S:[]},M=merge(Ld,R);
+  if(JSON.stringify(M.S)!=JSON.stringify(Ld.S)&&!Zen.apply(M.S,M.c)){busy=0;msg='Finish your solve; syncing again shortly.';render();setTimeout(()=>sync(1),15e3);return}
   const out=JSON.stringify({S:M.S});
   LS.setItem(BK,JSON.stringify([...M.keep]));
   if(out!=data)N.push(out);else done()
  }catch(e){busy=0;msg='Sync failed: '+e.message;render()}
 }
 function done(){busy=0;msg='';LS.setItem(TK,Date.now());render()}
-window.SaturnSync={
+window.ZenSync={
  open(){render();sync(0)},
  cb(t,d){
-  if(t=='in'){LS.removeItem(BK);render();sync(1);window.SaturnCom&&SaturnCom.auth()}
-  else if(t=='out'){LS.removeItem(BK);LS.removeItem(TK);busy=0;msg='';render();window.SaturnCom&&SaturnCom.auth()}
+  if(t=='in'){LS.removeItem(BK);render();sync(1);window.ZenCom&&ZenCom.auth()}
+  else if(t=='out'){LS.removeItem(BK);LS.removeItem(TK);busy=0;msg='';render();window.ZenCom&&ZenCom.auth()}
   else if(t=='pulled')pulled(d);
   else if(t=='pushed')done();
   else{busy=0;msg=d||'Something went wrong.';render()}

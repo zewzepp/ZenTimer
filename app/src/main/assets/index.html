@@ -7,17 +7,24 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ZenTimer">
 <title>ZenTimer</title>
-<script>(function(){try{var n=navigator,c=n.connection;if((window.SaturnNative&&SaturnNative.lite())||(!/iPhone|iPad/.test(n.userAgent)&&(n.hardwareConcurrency||8)<=4)||(n.deviceMemory||8)<=3||(c&&c.saveData))document.documentElement.classList.add("lite")}catch(e){}})()</script>
+<script>(function(){try{var n=navigator,c=n.connection;if((window.ZenNative&&ZenNative.lite())||(!/iPhone|iPad/.test(n.userAgent)&&(n.hardwareConcurrency||8)<=4)||(n.deviceMemory||8)<=3||(c&&c.saveData))document.documentElement.classList.add("lite")}catch(e){}})()</script>
 <link rel="preload" href="fonts/fredoka.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="saturn.css"></head><body>
+<link rel="stylesheet" href="zen.css"></head><body>
 <div id="bg"><video id="bgv" muted loop playsinline autoplay disablepictureinpicture></video></div><div id="bgd"></div>
 <div id="intro" aria-label="ZenTimer introduction">
 <button class="in-skip" id="introSkip" type="button">Skip</button>
 <div class="in-center">
-<svg class="in-mark" viewBox="0 0 120 120" role="img" aria-label="A cube morphing into a Z">
-<polygon class="in-f" points="60,17 94,37 60,57 26,37" fill="#9DB4F2"/>
-<polygon class="in-f" points="26,37 60,57 60,98 26,78" fill="#5470C4"/>
-<polygon class="in-f" points="60,57 94,37 94,78 60,98" fill="#2E4488"/>
+<svg class="in-mark" viewBox="0 0 120 120" role="img" aria-label="A cube becoming a Z">
+<g class="in-cube">
+<polygon class="in-f" style="--dx:0px;--dy:-5px" points="60,17 94,37 60,57 26,37" fill="#9DB4F2"/>
+<polygon class="in-f" style="--dx:17px;--dy:21px" points="26,37 60,57 60,98 26,78" fill="#5470C4"/>
+<polygon class="in-f" style="--dx:-17px;--dy:-3px" points="60,57 94,37 94,78 60,98" fill="#2E4488"/>
+</g>
+<g class="in-z">
+<polygon style="--dx:0px;--dy:5px" points="24,24 96,24 96,40 24,40" fill="#C5D3FB"/>
+<polygon style="--dx:-17px;--dy:-21px" points="24,80 96,80 96,96 24,96" fill="#5470C4"/>
+<polygon style="--dx:17px;--dy:3px" points="60,40 96,40 60,80 24,80" fill="#8EA7EE"/>
+</g>
 </svg>
 <h1 class="in-wordmark"><span>Zen</span><span>Timer</span></h1>
 </div>
@@ -72,5 +79,5 @@
 </div>
 </div></div>
 <div class="view" id="valgs"><div class="al"></div></div>
-<script src="sfx.js"></script><script src="cube.js"></script><script src="pllcore.js"></script><script src="cases.js"></script><script src="saturn.js"></script><script src="pll.js"></script><script src="algs.js"></script><script src="ctrain.js"></script><script src="community.js"></script><script src="sync.js"></script><script src="min2phase.js" defer></script><script src="intro.js"></script></body></html>
+<script src="sfx.js"></script><script src="cube.js"></script><script src="pllcore.js"></script><script src="cases.js"></script><script src="zen.js"></script><script src="pll.js"></script><script src="algs.js"></script><script src="ctrain.js"></script><script src="community.js"></script><script src="sync.js"></script><script src="min2phase.js" defer></script><script src="intro.js"></script></body></html>
 

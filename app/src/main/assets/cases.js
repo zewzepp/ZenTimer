@@ -1,4 +1,4 @@
-/* Saturn last-layer cases for the Algorithms screen: the 57 OLLs and a small top-down picture of an OLL or PLL case. */
+/* Zen last-layer cases for the Algorithms screen: the 57 OLLs and a small top-down picture of an OLL or PLL case. */
 (function(root){
 'use strict';
 var C=root.PLLC;

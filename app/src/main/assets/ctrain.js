@@ -7,9 +7,9 @@ const merge=s=>{const o=[];for(const t of s.split(' ')){const f=t[0],k=t[1]=='2'
 // low levels: take a random scramble and trim its cross down to the level; high levels: keep drawing until the cross length matches
 function gen(lv,C){R=C.rnd;let s;for(let i=0;i<300000;i++){s=rnd(20);const d=C.crossDist(s);if(d==lv)return s;if(lv<4&&d>lv)return merge(C.crossTo(s,lv))}return s}
 if(typeof document==='undefined'){module.exports={gen};return}
-const $=i=>document.getElementById(i),C=window.SaturnC,body=$('ctBody');
+const $=i=>document.getElementById(i),C=window.ZenC,body=$('ctBody');
 const label=n=>`Level ${n} – Cross requires ${n} move${n>1?'s':''} to solve`;
-let lv=1;try{lv=Math.min(8,Math.max(1,+localStorage.getItem('saturn-ct-lvl')||1))}catch(e){}
+let lv=1;try{lv=Math.min(8,Math.max(1,+localStorage.getItem('zen-ct-lvl')||1))}catch(e){}
 body.innerHTML=`<div class="ct-dd" id="ctDd"><button type="button" class="ct-dt" id="ctDt" aria-haspopup="listbox" aria-expanded="false"><span id="ctDl"></span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="ct-dp" id="ctDp" role="listbox">${[1,2,3,4,5,6,7,8].map(n=>`<button type="button" role="option" data-l="${n}"><span>${label(n)}</span><i class="ct-r"></i></button>`).join('')}</div></div>
 <div class="ct-card"><span class="lbl">Scramble</span><div class="ct-scr" id="ctScr"></div><small>White cross · white on top, green front</small></div>
 <button type="button" class="pill ok ct-go" id="ctGo">Randomize</button>`;
@@ -19,7 +19,7 @@ function mark(){$('ctDl').textContent=label(lv);opts.forEach(o=>{const on=+o.dat
 function open(v){dd.classList.toggle('open',v);dt.setAttribute('aria-expanded',v)}
 function next(){scr.textContent=gen(lv,C);has=true}
 dt.onclick=()=>open(!dd.classList.contains('open'));
-dd.addEventListener('click',e=>{const o=e.target.closest('[data-l]');if(!o)return;lv=+o.dataset.l;try{localStorage.setItem('saturn-ct-lvl',lv)}catch(_){}mark();open(false);next()});
+dd.addEventListener('click',e=>{const o=e.target.closest('[data-l]');if(!o)return;lv=+o.dataset.l;try{localStorage.setItem('zen-ct-lvl',lv)}catch(_){}mark();open(false);next()});
 $('ctGo').onclick=next;
 addEventListener('pointerdown',e=>{if(!dd.contains(e.target))open(false)},{passive:true});
 addEventListener('keydown',e=>{if(e.key=='Escape')open(false)});

@@ -8,10 +8,10 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const S={sel:new Set(CASES.map((_,i)=>i)),cross:'white',crosses:new Set(['white']),mode:'all',cur:-1,locked:false,t0:0,ok:0,n:0,streak:0,best:0,ms:0,view:[-28,-35],quiz:false};
 
 // ---- saved choices ----
-try{const x=JSON.parse(localStorage.getItem('saturnpll'));if(x){
+try{const x=JSON.parse(localStorage.getItem('zenpll'));if(x){
  if(CROSS.includes(x.cross))S.cross=x.cross;if(Array.isArray(x.crosses)){const cs=x.crosses.filter(c=>CROSS.includes(c)).slice(0,6);if(cs.length)S.crosses=new Set(cs)}else if(CROSS.includes(x.cross))S.crosses=new Set([x.cross]);if(x.mode=='sel')S.mode='sel';
  if(Array.isArray(x.sel)){const set=new Set(x.sel.map(nm=>CASES.findIndex(c=>c.name==nm)).filter(i=>i>=0));if(set.size)S.sel=set}}}catch(e){}
-const save=()=>{try{localStorage.setItem('saturnpll',JSON.stringify({cross:S.cross,crosses:[...S.crosses],mode:S.mode,sel:[...S.sel].map(i=>CASES[i].name)}))}catch(e){}};
+const save=()=>{try{localStorage.setItem('zenpll',JSON.stringify({cross:S.cross,crosses:[...S.crosses],mode:S.mode,sel:[...S.sel].map(i=>CASES[i].name)}))}catch(e){}};
 
 // ================= setup screen =================
 const HEX=C.HEX;
