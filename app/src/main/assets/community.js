@@ -45,11 +45,12 @@ const xform=(path,field,op,val)=>fs(':commit',{m:'POST',b:{writes:[{update:{name
 /* ---------- profile and presence ---------- */
 const beat=x=>{hb=Date.now();const f={n:me.name,nl:me.name.toLowerCase(),seen:hb,...x};return upd('profiles/'+me.uid,f,Object.keys(f))};
 async function newId(){
+ let last;
  for(let i=0;i<12;i++){
   const c=String(crypto.getRandomValues(new Uint32Array(1))[0]%1e5).padStart(5,'0')+'zen';
-  try{await fs('/uids?documentId='+c,{m:'POST',b:{fields:F({u:me.uid})}});return c}catch(e){if(e.code!=409&&e.code!=403)throw e}
+  try{await fs('/uids?documentId='+c,{m:'POST',b:{fields:F({u:me.uid})}});return c}catch(e){if(e.code!=409&&e.code!=403)throw e;last=e}
  }
- throw new Error('Couldn\u2019t create your user ID. Try again.')
+ throw new Error('Couldn\u2019t create your user ID'+(last?' ('+last.code+': '+last.message+')':'')+'. Try again.')
 }
 async function loadMe(){
  let p;try{p=D((await fs('/profiles/'+me.uid)).fields)}catch(e){if(e.code!=404)throw e}
@@ -205,11 +206,11 @@ function bub(m){
  if(m.rp)h+='<div class="rq">'+esc(m.rp)+'</div>';
  if(m.k=='solve')h+='<div class="cs"><div class="cs-h"><span>'+esc(m.pz)+'</span><b>'+esc(m.tm)+'</b></div>'+(m.sc?'<code>'+esc(m.sc)+'</code><button type="button" class="cs-c" data-sc="'+esc(m.sc)+'">Copy scramble</button>':'')+'</div>';
  else h+='<span class="cm-tx">'+esc(m.x).replace(/https?:\/\/[^\s<]+/g,u=>'<a href="'+u+'" target="_blank" rel="noopener">'+u+'</a>')+'</span>';
- h+='</div><div class="rx"></div><time>'+dt.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'</time></div>';
+ h+='</div><div class="rx"></div></div><time>'+dt.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'</time>';
  d.innerHTML=h;paintRx(d);
  const cp=d.querySelector('.cs-c');if(cp)cp.onclick=()=>copy(cp.dataset.sc,cp);
  hold(d,()=>menu(d,m),'a,button');
- d.addEventListener('click',e=>{if(e.target.closest('a,button'))return;d.classList.toggle('tm')});
+ d.addEventListener('click',e=>{if(e.target.closest('a,button'))return;d.classList.toggle('shown')});
  return d
 }
 function paintRx(d){
