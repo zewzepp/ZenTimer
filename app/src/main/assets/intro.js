@@ -1,15 +1,13 @@
-/* ZenTimer intro: the cube settles, then each face glides into its bar of the Z while the cube fades out.
-   CSS does the motion (opacity and transform only); this file only starts it and hands over to the home screen. */
+/* ZenTimer intro: the cube turns away like one face of a prism and the Z turns in on the next face.
+   CSS does the motion (transform and opacity only); this file starts it and hands over to the home screen. */
 (() => {
   const intro = document.getElementById('intro');
   if (!intro) return;
-  const skip = document.getElementById('introSkip');
-  let timers = [], done = false;
+  let done = false;
 
   function leave() {
     if (done) return;
     done = true;
-    timers.forEach(clearTimeout);
     document.querySelectorAll('#vhome .hm-top,#vhome .big').forEach((el, i) => el.style.setProperty('--in', i));
     const root = document.documentElement.classList;
     root.add('enter');
@@ -19,14 +17,13 @@
     setTimeout(() => root.remove('enter'), 1400);
   }
 
-  skip && skip.addEventListener('click', leave, { once: true });
   intro.classList.add('go');
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
     intro.classList.add('morph', 'still');
-    timers.push(setTimeout(leave, 600));
+    setTimeout(leave, 600);
   } else {
-    timers.push(setTimeout(() => intro.classList.add('morph'), 700));
-    timers.push(setTimeout(leave, 2700));
+    setTimeout(() => intro.classList.add('morph'), 650);
+    setTimeout(leave, 2900);
   }
-  timers.push(setTimeout(leave, 4500));
+  setTimeout(leave, 4500);
 })();

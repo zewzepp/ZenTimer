@@ -124,7 +124,7 @@ function open(i,push){cur=i;fl='';q='';slot=0;const my=++gen,S=SETS[i];R.dataset
  // let the screen change paint first, then fill the list
  requestAnimationFrame(()=>setTimeout(()=>load(S).then(()=>{if(my==gen&&cur==i&&R.dataset.s=='list'){filters();list()}})))}
 function build(){built=true;
- R.innerHTML='<header class="al-h"><button class="pill close-btn" id="alHome" type="button" aria-label="Back">←</button><h1 class="al-ht">Algorithms</h1><span></span></header>'+
+ R.innerHTML='<header class="al-h"><button class="pill close-btn" id="alHome" type="button" aria-label="Back"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h1 class="al-ht">Algorithms</h1><span></span></header>'+
  '<div class="al-menu"><p class="al-mt">Pick a set to browse</p><div class="al-grid">'+SETS.map((s,i)=>`<button class="al-cat" type="button" data-t="${i}"><b>${s.s}</b><small>${BL[s.id]}</small><em>${s.cnt||s.c.length} cases</em></button>`).join('')+'</div></div>'+
  '<div class="al-list"><div class="al-fh"></div><div class="al-l"></div></div>';
  R.dataset.s='menu';

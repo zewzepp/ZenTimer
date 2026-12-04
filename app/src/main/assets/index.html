@@ -12,20 +12,11 @@
 <link rel="stylesheet" href="zen.css"></head><body>
 <div id="bg"><video id="bgv" muted loop playsinline autoplay disablepictureinpicture></video></div><div id="bgd"></div>
 <div id="intro" aria-label="ZenTimer introduction">
-<button class="in-skip" id="introSkip" type="button">Skip</button>
 <div class="in-center">
-<svg class="in-mark" viewBox="0 0 120 120" role="img" aria-label="A cube becoming a Z">
-<g class="in-cube">
-<polygon class="in-f" style="--dx:0px;--dy:-5px" points="60,17 94,37 60,57 26,37" fill="#9DB4F2"/>
-<polygon class="in-f" style="--dx:17px;--dy:21px" points="26,37 60,57 60,98 26,78" fill="#5470C4"/>
-<polygon class="in-f" style="--dx:-17px;--dy:-3px" points="60,57 94,37 94,78 60,98" fill="#2E4488"/>
-</g>
-<g class="in-z">
-<polygon style="--dx:0px;--dy:5px" points="24,24 96,24 96,40 24,40" fill="#C5D3FB"/>
-<polygon style="--dx:-17px;--dy:-21px" points="24,80 96,80 96,96 24,96" fill="#5470C4"/>
-<polygon style="--dx:17px;--dy:3px" points="60,40 96,40 60,80 24,80" fill="#8EA7EE"/>
-</g>
-</svg>
+<div class="in-mark" role="img" aria-label="A cube turning into a Z">
+<svg class="in-cube" viewBox="0 0 120 120" aria-hidden="true"><polygon points="60,17 94,37 60,57 26,37" fill="#9DB4F2"/><polygon points="26,37 60,57 60,98 26,78" fill="#5470C4"/><polygon points="60,57 94,37 94,78 60,98" fill="#2E4488"/></svg>
+<svg class="in-z" viewBox="0 0 120 120" aria-hidden="true"><polygon points="24,24 96,24 96,40 24,40" fill="#C5D3FB"/><polygon points="24,80 96,80 96,96 24,96" fill="#5470C4"/><polygon points="60,40 96,40 60,80 24,80" fill="#8EA7EE"/></svg>
+</div>
 <h1 class="in-wordmark"><span>Zen</span><span>Timer</span></h1>
 </div>
 </div>
@@ -40,17 +31,17 @@
 <div class="tab on" id="xTab0"><div class="pad" id="pL">HOLD</div><div class="xmain"><div class="xsr"><div id="xScr" data-z="2"></div><button id="xNet" type="button" aria-label="Enlarge scrambled cube layout"><svg id="xNetS" aria-hidden="true"></svg></button></div>
 <div class="xtools"><div class="xtl"><button class="tl" id="xBulb" aria-label="Inspection on or off"><svg class="i e1" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="i e0" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.9 17.9A10.9 10.9 0 0 1 12 20c-7 0-11-8-11-8a18.5 18.5 0 0 1 5.1-5.9M9.9 4.2A9.1 9.1 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2M1 1l22 22"/></svg></button><button class="tl" id="xHintB" aria-label="Cross hint"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21.5h4M12 2.5a6.5 6.5 0 0 0-3.8 11.8c.8.6 1.3 1.5 1.3 2.5V17h5v-.2c0-1 .5-1.900 1.300-2.500A6.500 6.500 0 0 0 12 2.500z"/></svg></button></div><div id="xHint" hidden></div><button class="tl" id="xNew" aria-label="New scramble"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></button></div>
 <div id="xTime">0.000</div><div id="xPh"></div>
-<div class="xact" id="xAct"><button class="pill tiny" data-a="2">+2</button><button class="pill tiny" data-a="3">DNF</button><button class="pill tiny" data-a="u" aria-label="Undo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></svg></button><button class="pill tiny" data-a="x">✕</button></div>
+<div class="xact" id="xAct"><button class="pill tiny" data-a="2">+2</button><button class="pill tiny" data-a="3">DNF</button><button class="pill tiny" data-a="u" aria-label="Undo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></svg></button><button class="pill tiny" data-a="x"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div class="xfoot"><div id="xL"></div><div id="xAo"></div><div id="xRec"></div></div>
 <svg id="xGraph" viewBox="0 0 320 84" role="img" aria-label="Solve time graph"></svg></div><div class="pad" id="pR">HOLD</div></div>
 <div class="tab" id="xTab1"><div class="xtr"><button class="pill" id="xAll" type="button">Select all</button><button class="pill ic" id="xTrash" aria-label="Delete selected solves" disabled><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 6M10 11v6M14 11v6"/></svg></button></div><div id="xList"></div></div>
 <nav class="xnav"><button class="on">Timer</button><button>Solves</button></nav><div class="dlg" id="dT"><div class="in-dc"><b></b><p></p><div class="dr"><button class="pill" data-d="0">Cancel</button><button class="pill ok" data-d="1">OK</button></div></div></div></div>
 <div id="netZ" aria-hidden="true"><svg id="netZS"></svg></div>
 <input type="file" id="bgFile" accept="image/*,video/*" hidden>
-<div class="xs" id="xS"><div class="xp"><div class="ph"><h2>Settings</h2><button class="pill close-btn" id="xX" aria-label="Close">✕</button></div><div id="xBody"></div></div></div><div class="dlg f" id="dS"><div class="in-dc"><b></b><p></p><div class="dr"><button class="pill" data-d="0">Cancel</button><button class="pill ok" data-d="1">OK</button></div></div></div></div>
-<div class="view" id="vcom"><div class="ct"><header class="ct-h cm-h"><button class="avb" id="comMe" type="button" aria-label="Account" hidden></button><button class="hd-t" id="comHd" type="button"><span id="comAv" hidden></span><span class="hd-n"><b id="comTitle">Chats</b><small id="comSub"></small></span></button><button class="pill close-btn" id="comHome" type="button" aria-label="Back">←</button></header><div class="com-b" id="comBody"></div></div></div></div>
+<div class="xs" id="xS"><div class="xp"><div class="ph"><h2>Settings</h2><button class="pill close-btn" id="xX" aria-label="Close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="xBody"></div></div></div><div class="dlg f" id="dS"><div class="in-dc"><b></b><p></p><div class="dr"><button class="pill" data-d="0">Cancel</button><button class="pill ok" data-d="1">OK</button></div></div></div></div>
+<div class="view" id="vcom"><div class="ct"><header class="ct-h cm-h"><button class="avb" id="comMe" type="button" aria-label="Account" hidden></button><button class="hd-t" id="comHd" type="button"><span id="comAv" hidden></span><span class="hd-n"><b id="comTitle">Chats</b><small id="comSub"></small></span></button><button class="pill close-btn" id="comHome" type="button" aria-label="Back"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button></header><div class="com-b" id="comBody"></div></div></div></div>
 <div class="view" id="vctrain"><div class="ct">
-<header class="ct-h"><button class="pill close-btn" id="ctHome" type="button" aria-label="Back">←</button><h1>Cross Trainer</h1><span></span></header>
+<header class="ct-h"><button class="pill close-btn" id="ctHome" type="button" aria-label="Back"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h1>Cross Trainer</h1><span></span></header>
 <div class="ct-sc"><div id="ctBody"></div></div>
 </div></div>
 <div class="view" id="vpll"><div class="app rc">

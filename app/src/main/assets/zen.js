@@ -85,6 +85,7 @@ function insp(){st='insp';al=[0,0];iT=performance.now();cls('insp');try{if(D.set
 let lt=0,ltx='';function loop(){if(st!='run')return;const n=performance.now(),t=n-t0;if(!LT||n-lt>=33){lt=n;const s=D.set.live==0?fmt(t):D.set.live==1?secs(t):'• • •';if(s!==ltx){ltx=s;disp(s)}}raf=requestAnimationFrame(loop)}
 function start(){clearInterval(iI);const L=D.set.ilen,e=pv=='insp'?(performance.now()-iT)/1000:0;pen=pv=='insp'?(e>=L+2?3:e>L?2:0):0;
  st='run';ltx='';sp=[];t0=performance.now();cls('');$('xAct').style.visibility='hidden';$('xPh').textContent='';V.classList.add('solving');hint(0);P('start');loop()}
+window.zenBusy=()=>st!='idle';
 function stop(){const t=performance.now()-t0;cancelAnimationFrame(raf);st='idle';shown=true;V.classList.remove('solving');
  const prev=ses().t.map(val).filter(isFinite),nv=pen==3?Infinity:Math.round(t)+(pen==2?2000:0);P(prev.length&&nv<prev.reduce((a,b)=>a<b?a:b)?'pb':'stop');ses().t.push({t:Math.round(t),p:pen,s:scr,d:Date.now(),...(sp.length?{ph:sp.slice()}:{})});save();render();opts();setTimeout(gen,30)}
 function runTap(){if(D.set.mph>1&&sp.length<D.set.mph-1){sp.push(Math.round(performance.now()-t0));P('split');$('xPh').textContent=phs(sp);return 0}stop();return 1}
@@ -176,7 +177,7 @@ $('xBody').onclick=e=>{const t=e.target,sw=t.closest('.sw'),b=t.closest('.ddb'),
  else if(it){const d=it.closest('.dd'),k=d.dataset.k;D.set[k]=+it.dataset.v;d.querySelectorAll('.ddi').forEach(x=>x.classList.toggle('on',x==it));d.querySelector('.ddb b').textContent=it.textContent;d.classList.remove('open');apply(k)}
  else if(t.id=='bgPick')$('bgFile').click();
  else if(t.id=='bgClr'){bgSet(null);vidClear();$('bgSt').textContent='None';t.disabled=true}
- else if(t.id=='xCp'){const tx=ses().t.map((r,i)=>(i+1)+'. '+lab(r)+'  '+r.s).join('\n');if(window.ZenNative&&ZenNative.copy){ZenNative.copy(tx);t.textContent='Copied ✓'}else if(navigator.clipboard)navigator.clipboard.writeText(tx).then(()=>t.textContent='Copied ✓')}
+ else if(t.id=='xCp'){const tx=ses().t.map((r,i)=>(i+1)+'. '+lab(r)+'  '+r.s).join('\n');if(window.ZenNative&&ZenNative.copy){ZenNative.copy(tx);t.textContent='Copied'}else if(navigator.clipboard)navigator.clipboard.writeText(tx).then(()=>t.textContent='Copied')}
  else if(t.id=='xRn'){const n=(prompt('Session name',ses().n)||'').trim().slice(0,24);if(n){ses().n=n;save();opts();render()}}
  else if(t.id=='xClr')ask($('dS'),'Clear this session?','All times in it will be deleted.','Clear').then(y=>{if(y){P('del');ses().t=[];sel.clear();ex=-1;shown=false;save();render();opts()}})
  else if(t.id=='xDel'){if(D.S.length<2)ask($('dS'),'Can\u2019t delete','You need at least one session.','OK',1);else ask($('dS'),'Delete this session?','The session and all its times will be deleted.','Delete').then(y=>{if(y){D.S.splice(D.c,1);D.c=0;sel.clear();ex=-1;shown=false;save();opts();gen();render();$('xS').classList.remove('on')}})}};
